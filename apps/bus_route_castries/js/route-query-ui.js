@@ -186,16 +186,20 @@
 
   // Leaflet 1.7 does not turn a long press into contextmenu on iPhone, so do it here.
   (function () {
-    var timer = null, start = null;
+    var timer = null, start = null, fired = false;
     var box = map.getContainer();
     function cancel() { if (timer) { clearTimeout(timer); timer = null; } }
     box.addEventListener('touchstart', function (e) {
       cancel();
+      fired = false;
       if (e.touches.length !== 1) return;
+      // Holding a button, popup or map control is not a request to set home.
+      if (e.target.closest && e.target.closest('.leaflet-popup, .leaflet-control')) return;
       var t = e.touches[0];
       start = { x: t.clientX, y: t.clientY };
       timer = setTimeout(function () {
         timer = null;
+        fired = true;
         promptHome(map.mouseEventToLatLng({ clientX: start.x, clientY: start.y }));
       }, 600);
     }, { passive: true });
@@ -203,8 +207,13 @@
       var t = e.touches[0];
       if (!start || !t || Math.abs(t.clientX - start.x) > 10 || Math.abs(t.clientY - start.y) > 10 || e.touches.length > 1) cancel();
     }, { passive: true });
-    box.addEventListener('touchend', cancel, { passive: true });
-    box.addEventListener('touchcancel', cancel, { passive: true });
+    // After a long press, lifting the finger must not count as a map tap,
+    // or the map would close the "Set as my home" popup straight away.
+    box.addEventListener('touchend', function (e) {
+      cancel();
+      if (fired) { fired = false; e.preventDefault(); }
+    }, { passive: false });
+    box.addEventListener('touchcancel', function () { cancel(); fired = false; }, { passive: true });
   })();
 
   // ---------- stop popups ----------
