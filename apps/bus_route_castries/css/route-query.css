@@ -1,0 +1,98 @@
+/* Route 1A query panel, home point and stop popups */
+#rq-toggle,
+#rq-panel {
+  position: absolute;
+  z-index: 1001;
+  font-family: Arial, sans-serif;
+  color: #1f2937;
+}
+#rq-toggle {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #fff;
+  font-size: 15px;
+  font-weight: bold;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+#rq-panel {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  max-height: calc(100% - 80px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  font-size: 14px;
+}
+#rq-toggle[hidden],
+#rq-panel[hidden] { display: none; }
+
+.rq-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 16px; }
+.rq-close { border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: #6b7280; padding: 0 4px; }
+#rq-panel label { display: block; margin: 8px 0 0; font-size: 12px; color: #6b7280; }
+#rq-panel select {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 8px;
+  font-size: 16px; /* 16px stops iPhone from zooming in on focus */
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+}
+#rq-result { margin-top: 10px; border-top: 1px solid #e5e7eb; padding-top: 6px; }
+#rq-result p { margin: 6px 0; }
+.rq-fare { font-size: 22px; font-weight: bold; }
+.rq-tag { font-size: 11px; font-weight: bold; padding: 2px 6px; border-radius: 6px; vertical-align: middle; }
+.rq-official { background: #dcfce7; color: #166534; }
+.rq-estimate { background: #fef3c7; color: #92400e; }
+.rq-small { font-size: 12px; color: #6b7280; }
+.rq-warn { color: #b91c1c; font-weight: bold; }
+.rq-tip { margin: 8px 0 0; font-size: 11px; color: #9ca3af; }
+.rq-route {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(220, 191, 27, 1);
+  color: #000;
+  font-weight: bold;
+  font-size: 12px;
+}
+.rq-btn {
+  padding: 6px 10px;
+  margin-top: 4px;
+  border: 1px solid #1d4ed8;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.rq-stop { font-size: 14px; }
+.rq-stop p { margin: 6px 0; }
+.rq-home-icon { font-size: 24px; line-height: 30px; text-align: center; text-shadow: 0 0 3px #fff; }
+
+/* Phones: panel becomes a bottom sheet */
+@media (max-width: 640px) {
+  #rq-panel {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+    max-height: 60%;
+    border-radius: 16px 16px 0 0;
+  }
+}
