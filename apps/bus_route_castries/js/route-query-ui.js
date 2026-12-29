@@ -257,6 +257,16 @@
     });
   });
 
+  // ---------- map-only pinch zoom ----------
+  // iPhone Safari ignores user-scalable=no, so stop page zoom gestures here.
+  // Gestures on the map still reach Leaflet, which zooms the map itself.
+  ['gesturestart', 'gesturechange'].forEach(function (type) {
+    document.addEventListener(type, function (e) { e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches.length > 1 && !map.getContainer().contains(e.target)) e.preventDefault();
+  }, { passive: false });
+
   // ---------- start ----------
   fillStops(toSel, false);
   showHome();
