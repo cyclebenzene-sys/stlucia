@@ -180,9 +180,10 @@
     if (!rows) return null;
     var listed = tableFare(rows, a.atoms, b.atoms, t);
     if (listed !== null) return { amount: listed, official: true };
-    var ca = castriesFare(rows, a, t), cb = castriesFare(rows, b, t);
-    if (ca === null && cb === null) return null;
-    return { amount: Math.max(ca || 0, cb || 0), official: false };
+    // Estimate from the dearer "from Castries" fare. Castries itself counts 0,
+    // so an estimate needs a real fare for at least one end.
+    var est = Math.max(castriesFare(rows, a, t) || 0, castriesFare(rows, b, t) || 0);
+    return est > 0 ? { amount: est, official: false } : null;
   }
 
   // Better leg first: has a fare, official, cheaper, route 1A, route name.

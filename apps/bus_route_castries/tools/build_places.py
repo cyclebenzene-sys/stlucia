@@ -40,7 +40,7 @@ ALIASES = {
     "vieu fort": "vieux fort",
 }
 # Spelling fixes for route destinations taken from the map data.
-DEST_FIX = {"Dennery Villege": "Dennery Village", "Vieu Fort": "Vieux Fort",
+DEST_FIX = {"Gros-Islet": "Gros Islet", "Dennery Villege": "Dennery Village", "Vieu Fort": "Vieux Fort",
             "la Croix Maingot": "La Croix Maingot", "Rock hall": "Rock Hall"}
 # Fare-table names that mean a route-1A stop with another name.
 MANUAL_MERGE = {"choc": "choc roundabout"}

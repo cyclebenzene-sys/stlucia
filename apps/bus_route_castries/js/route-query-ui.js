@@ -1,33 +1,37 @@
 /*
- * Route 1A query panel, home point and stop popups.
- * Needs: js/route-query-core.js (window.RouteQuery) and the page globals
- * created by qgis2web: map, layer_1Astop_3, json_1Astop_3, json_castries_busroute_1.
+ * Trip finder panel, home point, place popups and map-only pinch zoom.
+ * Needs: data/route_places.js (ROUTE_PLACES), js/route-query-core.js (window.RouteQuery)
+ * and the page globals created by qgis2web: map, layer_1Astop_3, json_castries_busroute_1.
  */
 (function () {
   'use strict';
   var RQ = window.RouteQuery;
-  if (!RQ || typeof map === 'undefined' || typeof layer_1Astop_3 === 'undefined') return;
+  var DB = window.ROUTE_PLACES;
+  if (!RQ || !DB || typeof map === 'undefined' || typeof layer_1Astop_3 === 'undefined') return;
 
-  var STOP_FEATURES = json_1Astop_3.features;
-  var ROUTE_FEATURES = json_castries_busroute_1.features;
-  var LINE_1A = (function () {
-    for (var i = 0; i < ROUTE_FEATURES.length; i++) {
-      if (ROUTE_FEATURES[i].properties.Name === '1A') return ROUTE_FEATURES[i].geometry.coordinates;
-    }
-    return [];
-  })();
+  var ROUTE_NAMES = Object.keys(DB.routes);
+  var LINES = {};
+  json_castries_busroute_1.features.forEach(function (f) { LINES[f.properties.Name] = f.geometry.coordinates; });
+  var CASTRIES = DB.places[0].id;
+  var GROS_ISLET = 's32';
   var HOME = 'home';
   var storage = (function () {
     try { window.localStorage.setItem('slbus.test', '1'); window.localStorage.removeItem('slbus.test'); return window.localStorage; }
     catch (e) { var m = {}; return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; } }; }
   })();
 
-  function labelOf(id) {
-    for (var i = 0; i < RQ.STOPS.length; i++) if (RQ.STOPS[i].id === id) return RQ.STOPS[i].label;
-    return '';
-  }
+  function place(id) { return RQ.placeById(DB, id); }
   function distanceText(m) {
     return m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 10) * 10 + ' m';
+  }
+  function routeTag(r) { return '<span class="rq-route">' + r + '</span>'; }
+  function nearestPlace(lat, lng) {
+    var best = null, bestD = Infinity;
+    DB.places.forEach(function (p) {
+      var d = RQ.metres(lat, lng, p.lat, p.lng);
+      if (d < bestD) { bestD = d; best = p; }
+    });
+    return { place: best, meters: bestD };
   }
 
   // ---------- panel ----------
@@ -40,7 +44,7 @@
   panel.id = 'rq-panel';
   panel.setAttribute('hidden', '');
   panel.innerHTML =
-    '<div class="rq-head"><strong>Route 1A trip</strong>' +
+    '<div class="rq-head"><strong>Find a minibus</strong>' +
     '<button type="button" class="rq-close" aria-label="Close">×</button></div>' +
     '<label>From<select id="rq-from"></select></label>' +
     '<label>To<select id="rq-to"></select></label>' +
@@ -65,12 +69,24 @@
     o.value = value; o.textContent = text;
     return o;
   }
-  function fillStops(sel, withHome) {
+  // Castries first, then one group per route.
+  function fillPlaces(sel, withHome) {
     var keep = sel.value;
     sel.innerHTML = '';
     if (withHome) sel.appendChild(option(HOME, '🏠 My home'));
-    RQ.STOPS.forEach(function (s) { sel.appendChild(option(String(s.id), s.label)); });
-    if (keep && (keep !== HOME || withHome)) sel.value = keep;
+    sel.appendChild(option(CASTRIES, DB.places[0].label));
+    ROUTE_NAMES.forEach(function (r) {
+      var list = DB.places.filter(function (p) {
+        return p.id !== CASTRIES && p.routes.indexOf(r) >= 0 && (r === '1A' ? p.stop !== null : p.stop === null);
+      });
+      if (!list.length) return;
+      list.sort(function (a, b) { return a.line[r] - b.line[r]; });
+      var group = document.createElement('optgroup');
+      group.label = DB.routes[r].label;
+      list.forEach(function (p) { group.appendChild(option(p.id, p.label)); });
+      sel.appendChild(group);
+    });
+    if (keep && (keep !== HOME || withHome) && (keep === HOME || place(keep))) sel.value = keep;
   }
   RQ.TICKETS.forEach(function (t) { ticketSel.appendChild(option(t, RQ.TICKET_LABELS[t])); });
 
@@ -85,76 +101,105 @@
     if (panel.hasAttribute('hidden')) return pad;
     var r = panel.getBoundingClientRect();
     if (window.innerWidth <= 640) pad.bottomRight = [base, r.height + base];
-    else pad.topLeft = [base, r.bottom + base];
+    else pad.bottomRight = [window.innerWidth - r.left + base, base]; // panel sits on the right
     return pad;
   }
 
-  // ---------- trip highlight ----------
+  // ---------- trip drawing ----------
   var tripLayer = L.layerGroup().addTo(map);
+  var LEG_COLOURS = ['#1d4ed8', '#7c3aed'];
 
-  function nearestVertex(id) {
-    var c = STOP_FEATURES[id].geometry.coordinates, best = 0, bestD = Infinity;
-    for (var i = 0; i < LINE_1A.length; i++) {
-      var d = RQ.metres(c[1], c[0], LINE_1A[i][1], LINE_1A[i][0]);
-      if (d < bestD) { bestD = d; best = i; }
-    }
-    return best;
+  function legPath(leg) {
+    var line = LINES[leg.route] || [];
+    var a = place(leg.fromId).line[leg.route], b = place(leg.toId).line[leg.route];
+    return line.slice(Math.min(a, b), Math.max(a, b) + 1).map(function (p) { return [p[1], p[0]]; });
   }
-  function drawTrip(fromId, toId, homeLatLng) {
+  function dot(latlng, colour) {
+    L.circleMarker(latlng, { radius: 8, color: '#fff', weight: 3, fillColor: colour, fillOpacity: 1, interactive: false }).addTo(tripLayer);
+  }
+  function dashed(a, b, colour) {
+    L.polyline([a, b], { color: colour, weight: 3, dashArray: '4 6', interactive: false }).addTo(tripLayer);
+  }
+  function drawTrip(trip, home) {
     tripLayer.clearLayers();
-    var a = nearestVertex(fromId), b = nearestVertex(toId);
-    var seg = LINE_1A.slice(Math.min(a, b), Math.max(a, b) + 1).map(function (p) { return [p[1], p[0]]; });
-    if (seg.length < 2) return;
-    L.polyline(seg, { color: '#1d4ed8', weight: 8, opacity: 0.75, interactive: false }).addTo(tripLayer);
-    [fromId, toId].forEach(function (id) {
-      var c = STOP_FEATURES[id].geometry.coordinates;
-      L.circleMarker([c[1], c[0]], { radius: 8, color: '#fff', weight: 3, fillColor: '#1d4ed8', fillOpacity: 1, interactive: false }).addTo(tripLayer);
+    var bounds = L.latLngBounds([]);
+    trip.legs.forEach(function (leg, i) {
+      var colour = LEG_COLOURS[i % LEG_COLOURS.length];
+      var path = legPath(leg);
+      if (path.length > 1) {
+        L.polyline(path, { color: colour, weight: 8, opacity: 0.75, interactive: false }).addTo(tripLayer);
+        path.forEach(function (p) { bounds.extend(p); });
+      }
+      [place(leg.fromId), place(leg.toId)].forEach(function (p) {
+        if (p.id !== CASTRIES || !trip.transfer) dot([p.lat, p.lng], colour);
+        bounds.extend([p.lat, p.lng]);
+      });
     });
-    var bounds = L.latLngBounds(seg);
-    if (homeLatLng) {
-      var s = STOP_FEATURES[fromId].geometry.coordinates;
-      L.polyline([homeLatLng, [s[1], s[0]]], { color: '#1d4ed8', weight: 3, dashArray: '4 6', interactive: false }).addTo(tripLayer);
-      bounds.extend(homeLatLng);
+    if (trip.transfer) {
+      var t1 = DB.routes[trip.legs[0].route].terminal, t2 = DB.routes[trip.legs[1].route].terminal;
+      if (t1 && t2) { dot(t1, LEG_COLOURS[0]); dot(t2, LEG_COLOURS[1]); dashed(t1, t2, '#111827'); }
     }
+    if (home) {
+      var start = place(trip.legs[0].fromId);
+      dashed([home.lat, home.lng], [start.lat, start.lng], LEG_COLOURS[0]);
+      bounds.extend([home.lat, home.lng]);
+    }
+    if (!bounds.isValid()) return;
     var pad = panelPadding(40);
     map.fitBounds(bounds, { paddingTopLeft: pad.topLeft, paddingBottomRight: pad.bottomRight });
   }
 
   // ---------- result ----------
+  function fareText(f) {
+    if (!f) return '<span class="rq-tag rq-unknown">Fare not listed in the 2022 table</span>';
+    return 'EC$' + f.amount.toFixed(2) + ' ' + (f.official
+      ? '<span class="rq-tag rq-official">2022 official fare</span>'
+      : '<span class="rq-tag rq-estimate">Estimate</span>');
+  }
+
   function update(quiet) {
     var ticket = ticketSel.value;
-    var toId = Number(toSel.value);
-    var fromId, walk = null, home = null;
-    if (fromSel.value === HOME) {
+    var fromId = fromSel.value, toId = toSel.value, home = null, walk = null;
+    if (fromId === HOME) {
       home = RQ.loadHome(storage);
-      if (!home) { fillStops(fromSel, false); return update(quiet); }
-      var n = RQ.nearestStop(home.lat, home.lng, STOP_FEATURES);
-      fromId = n.id; walk = n.meters;
-    } else {
-      fromId = Number(fromSel.value);
+      if (!home) { fillPlaces(fromSel, false); return update(quiet); }
+      var n = nearestPlace(home.lat, home.lng);
+      fromId = n.place.id; walk = n.meters;
     }
+    if (!place(fromId)) { fromSel.value = fromId = CASTRIES; }
+    if (!place(toId)) { toSel.value = toId = GROS_ISLET; }
 
     var html = '';
     if (walk !== null) {
-      html += '<p>🚶 Walk ' + distanceText(walk) + ' to <b>' + labelOf(fromId) + '</b></p>';
-      if (walk > 1000) html += '<p class="rq-warn">Your home is far from route 1A.</p>';
+      html += '<p>🚶 Walk ' + distanceText(walk) + ' to <b>' + place(fromId).label + '</b></p>';
+      if (walk > 1000) html += '<p class="rq-warn">Your home is far from the bus routes on this map.</p>';
     }
-    var f = RQ.fare(fromId, toId, ticket);
-    if (!f) {
+    var trip = RQ.planTrip(DB, fromId, toId, ticket);
+    if (trip.error) {
       tripLayer.clearLayers();
-      resultBox.innerHTML = html + '<p class="rq-warn">Pick two different stops.</p>';
+      resultBox.innerHTML = html + '<p class="rq-warn">Pick two different places.</p>';
       return;
     }
-    html +=
-      '<p>Take <span class="rq-route">1A</span> from <b>' + labelOf(fromId) + '</b> to <b>' + labelOf(toId) + '</b></p>' +
-      '<p class="rq-fare">EC$' + f.amount.toFixed(2) +
-      (f.official
-        ? ' <span class="rq-tag rq-official">2022 official fare</span>'
-        : ' <span class="rq-tag rq-estimate">Estimate</span>') + '</p>' +
-      (f.official ? '' : '<p class="rq-small">This stop pair is not listed in the official fare table; the fare is estimated from it.</p>') +
-      '<p class="rq-small">No fixed timetable — wave the bus down at the stop.</p>';
+    trip.legs.forEach(function (leg, i) {
+      if (i === 1) {
+        var t1 = DB.routes[trip.legs[0].route].terminal, t2 = DB.routes[leg.route].terminal;
+        var w = t1 && t2 ? RQ.metres(t1[0], t1[1], t2[0], t2[1]) : null;
+        html += '<p class="rq-change">🔁 Change in Castries' +
+          (w !== null ? ': walk about ' + distanceText(w) + ' to the ' + routeTag(leg.route) + ' stand' : '') + '</p>';
+      }
+      html += '<div class="rq-leg"><p>Take ' + routeTag(leg.route) + ' from <b>' + place(leg.fromId).label +
+        '</b> to <b>' + place(leg.toId).label + '</b></p><p class="rq-legfare">' + fareText(leg.fare) + '</p></div>';
+    });
+    if (trip.transfer) {
+      html += '<p class="rq-fare">Total: ' + (trip.total ? fareText(trip.total) : fareText(null)) + '</p>';
+    } else {
+      html = html.replace('class="rq-legfare"', 'class="rq-fare"');
+    }
+    var estimated = trip.legs.some(function (l) { return l.fare && !l.fare.official; });
+    if (estimated) html += '<p class="rq-small">“Estimate”: this trip is not listed in the official fare table; the fare is worked out from it.</p>';
+    html += '<p class="rq-small">No fixed timetable — wave the bus down at the stop.</p>';
     resultBox.innerHTML = html;
-    if (!quiet) drawTrip(fromId, toId, home ? [home.lat, home.lng] : null);
+    if (!quiet) drawTrip(trip, home);
   }
   [fromSel, toSel, ticketSel].forEach(function (s) { s.addEventListener('change', function () { update(); }); });
 
@@ -169,7 +214,7 @@
       homeMarker = L.marker([home.lat, home.lng], { icon: homeIcon }).addTo(map)
         .bindPopup('<b>My home</b><br><button type="button" class="rq-btn" data-rq="remove-home">Remove home</button>');
     }
-    fillStops(fromSel, !!home);
+    fillPlaces(fromSel, !!home);
   }
 
   var lastHomePrompt = 0;
@@ -216,19 +261,29 @@
     box.addEventListener('touchcancel', function () { cancel(); fired = false; }, { passive: true });
   })();
 
-  // ---------- stop popups ----------
+  // ---------- place popups ----------
+  function popupHtml(p) {
+    return '<div class="rq-stop"><b>' + p.label + '</b>' +
+      (p.approx ? '<p class="rq-small">Approximate location</p>' : '') +
+      '<p>Routes here: ' + p.routes.map(routeTag).join(' ') + '</p>' +
+      '<button type="button" class="rq-btn" data-rq="from" data-id="' + p.id + '">From here</button> ' +
+      '<button type="button" class="rq-btn" data-rq="to" data-id="' + p.id + '">To here</button></div>';
+  }
+  // 1A stops keep their layer; smaller circles leave route labels readable.
   layer_1Astop_3.eachLayer(function (layer) {
-    var id = STOP_FEATURES.indexOf(layer.feature);
-    if (id < 0) return;
-    var routes = RQ.routesNearStop(layer.feature, ROUTE_FEATURES);
+    var id = json_1Astop_3.features.indexOf(layer.feature);
+    var p = place('s' + id);
+    if (!p) return;
     layer.setRadius(6);
-    layer.bindPopup(
-      '<div class="rq-stop"><b>' + labelOf(id) + '</b>' +
-      '<p>Routes here: ' + routes.map(function (r) { return '<span class="rq-route">' + r + '</span>'; }).join(' ') + '</p>' +
-      '<button type="button" class="rq-btn" data-rq="from" data-id="' + id + '">From here</button> ' +
-      '<button type="button" class="rq-btn" data-rq="to" data-id="' + id + '">To here</button></div>',
-      { maxWidth: 260 }
-    );
+    layer.bindPopup(popupHtml(p), { maxWidth: 260 });
+  });
+  // Other places get their own small markers.
+  var placeLayer = L.layerGroup().addTo(map);
+  DB.places.forEach(function (p) {
+    if (p.stop !== null) return;
+    L.circleMarker([p.lat, p.lng], { radius: 6, color: '#111827', weight: 2, fillColor: '#ffffff', fillOpacity: 1 })
+      .bindPopup(popupHtml(p), { maxWidth: 260 })
+      .addTo(placeLayer);
   });
 
   // One click handler for all popup buttons.
@@ -277,9 +332,9 @@
   }, { passive: false });
 
   // ---------- start ----------
-  fillStops(toSel, false);
+  fillPlaces(toSel, false);
   showHome();
-  fromSel.value = String(RQ.STOPS[0].id);               // Castries
-  toSel.value = String(RQ.STOPS[RQ.STOPS.length - 1].id); // Gros Islet Town
+  fromSel.value = CASTRIES;
+  toSel.value = GROS_ISLET;
   update(true); // fill the result text but keep the original map view
 })();

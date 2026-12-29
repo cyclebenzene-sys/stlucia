@@ -92,9 +92,10 @@ const fixture = {
     { id: 'e:R3', label: 'X', stop: null, atoms: ['x'], routes: ['R3'], line: {} },
     { id: 'a:y', label: 'Y', stop: null, atoms: ['y'], routes: ['R2'], line: {} },
     { id: 'a:z', label: 'Z', stop: null, atoms: ['z'], routes: ['R1'], line: {} },
+    { id: 'a:w', label: 'W', stop: null, atoms: ['w'], routes: ['R1'], line: {} },
   ],
   fares: {
-    R1: [[['castries'], ['p'], F(2.5)], [['p'], ['q'], F(3)], [['castries'], ['z'], F(2)]],
+    R1: [[['castries'], ['p'], F(2.5)], [['p'], ['q'], F(3)], [['castries'], ['z'], F(2)], [['p'], ['w'], F(2)]],
     R2: [[['castries'], ['y'], F(2.75)], [['p', 'q'], ['castries'], F(2.25)], [['q'], ['p'], F(2)]],
   },
 };
@@ -107,6 +108,10 @@ test('fareOnRoute: listed pair is official in either direction', () => {
 
 test('fareOnRoute: unlisted pair is estimated from the dearer Castries fare', () => {
   assert.deepEqual(RQ.fareOnRoute(fixture, 'R1', byId(fixture, 'a:p'), byId(fixture, 'a:z'), 'adult'), { amount: 2.5, official: false });
+});
+
+test('fareOnRoute: place with no fare from Castries is not priced at zero', () => {
+  assert.equal(RQ.fareOnRoute(fixture, 'R1', byId(fixture, 's0'), byId(fixture, 'a:w'), 'adult'), null);
 });
 
 test('fareOnRoute: route without a fare table gives null', () => {
