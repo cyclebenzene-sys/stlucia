@@ -28,32 +28,48 @@ CACHE_FILE = os.path.join(HERE, "geocode-cache.json")
 OUT_FILE = os.path.join(APP, "data", "route_places.js")
 MAX_OFF_ROUTE_M = 1500
 STOP_ROUTE_M = 40
+SAME_PLACE_M = 3000
 USER_AGENT = "saint-lucia-bus-map-build/0.1"
 
 ALIASES = {
     "bisee": "bisse",
-    "barre d lisle": "barre de l isle",
-    "barre dlisle": "barre de l isle",
+    "barre d lisle": "barre de lisle",
+    "barre dlisle": "barre de lisle",
     "belaire": "belair",
     "quarter chemin": "quatre chemin",
     "dennery villege": "dennery village",
     "vieu fort": "vieux fort",
+    "vieux fort town": "vieux fort",
+    "dennery": "dennery village",
+    "odsan gap": "odsan",
+    "coolie town community": "coolie town",
+    "marigot community": "marigot",
+    "roseau community": "roseau",
+    "massacre community": "massacre",
+    "bouton community": "bouton",
+    "au tabor heights": "au tabor",
+    "desruisseaux junction": "desruisseaux",
 }
 # Spelling fixes for route destinations taken from the map data.
 DEST_FIX = {"Gros-Islet": "Gros Islet", "Dennery Villege": "Dennery Village", "Vieu Fort": "Vieux Fort",
             "la Croix Maingot": "La Croix Maingot", "Rock hall": "Rock Hall"}
 # Fare-table names that mean a route-1A stop with another name.
-MANUAL_MERGE = {"choc": "choc roundabout"}
+MANUAL_MERGE = {"choc": "choc roundabout",
+                "castries comprehensive secondary school": "castries comprehensive secondary"}
 
 
 # ---------- names ----------
-def normalize(name):
+def base_name(name):
     s = unicodedata.normalize("NFKD", name)
     s = "".join(c for c in s if not unicodedata.combining(c))
     s = re.sub(r"\(via [^)]*\)", "", s, flags=re.I)
     s = s.replace("\u2019", "").replace("'", "").replace(".", "")
     s = re.sub(r"[^A-Za-z0-9()& ]+", " ", s).lower()
-    s = re.sub(r"\s+", " ", s).strip()
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def normalize(name):
+    s = base_name(name)
     return ALIASES.get(s, s)
 
 
@@ -127,18 +143,21 @@ def geocode(label, route, line, cache, used, offline):
     if short != label:
         tries.append(short)
     for i, q in enumerate(tries):
-        key = "%s @ %s" % (q, route)
+        key = "%s @ %s ~near" % (q, route)
         if key not in cache:
             if offline:
                 continue
             url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({
-                "q": q + ", Saint Lucia", "format": "json", "limit": 1, "countrycodes": "lc",
+                "q": q + ", Saint Lucia", "format": "json", "limit": 10, "countrycodes": "lc",
                 "viewbox": bbox(line), "bounded": 1})
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=30) as r:
                 found = json.load(r)
             time.sleep(1.1)
-            cache[key] = [float(found[0]["lat"]), float(found[0]["lon"])] if found else None
+            # A town name also matches its whole district, whose centre can be
+            # kilometres away, so keep the result nearest the route line.
+            pts = [[float(x["lat"]), float(x["lon"])] for x in found]
+            cache[key] = min(pts, key=lambda c: distance_to_line(c[0], c[1], line)) if pts else None
         used[key] = cache[key]
         if cache[key]:
             return cache[key], i > 0
@@ -197,6 +216,8 @@ def build(offline=False, report=None):
                 for n in split_names(cell):
                     k = normalize(n)
                     atoms.setdefault(k, {"label": display(n), "routes": []})
+                    if base_name(n) == k:  # "Marigot" beats "Marigot Community"
+                        atoms[k]["label"] = display(n)
                     if route not in atoms[k]["routes"]:
                         atoms[k]["routes"].append(route)
         fares[route] = out
@@ -210,7 +231,9 @@ def build(offline=False, report=None):
                 if r not in target["routes"]:
                     target["routes"].append(r)
             continue
-        pos, kept, approx = None, [], False
+        # One name can be two villages (e.g. Grande Riviere on 1D and on 2B):
+        # results more than SAME_PLACE_M apart become separate places.
+        groups = []  # [{"pos", "approx", "routes"}]
         for r in info["routes"]:
             found, rough = geocode(info["label"], r, lines[r], cache, used, offline)
             if found is None:
@@ -220,31 +243,43 @@ def build(offline=False, report=None):
             if d > MAX_OFF_ROUTE_M:
                 report.append("TOO FAR    %-32s %5.0f m from %s" % (info["label"], d, r))
                 continue
-            kept.append(r)
-            if pos is None:
-                pos, approx = found, rough
-        if kept:
-            if approx:
+            for g in groups:
+                if metres(g["pos"][0], g["pos"][1], found[0], found[1]) <= SAME_PLACE_M:
+                    g["routes"].append(r)
+                    break
+            else:
+                groups.append({"pos": found, "approx": rough, "routes": [r]})
+        for g in groups:
+            if g["approx"]:
                 report.append("APPROX     %-32s located by a shorter name" % info["label"])
-            place = {"id": "a:" + key, "label": info["label"], "lat": pos[0], "lng": pos[1], "stop": None,
-                     "atoms": [key], "routes": kept, "line": {}, "approx": approx}
+            split = len(groups) > 1
+            place = {"id": "a:" + key + ("@" + g["routes"][0] if split else ""),
+                     "label": info["label"] + (" (" + "/".join(g["routes"]) + ")" if split else ""),
+                     "lat": g["pos"][0], "lng": g["pos"][1], "stop": None,
+                     "atoms": [key], "routes": g["routes"], "line": {}, "approx": g["approx"]}
             places.append(place)
-            by_key[key] = place
+            by_key.setdefault(key, place)
 
     # routes without a fare table: the end of the line is a place
+    castries = places[0]
     for r in route_names:
-        if routes[r]["hasFares"]:
-            continue
+        if r == "1A":
+            continue  # 1A has its own stops
         key = normalize(routes[r]["dest"])
-        if key in by_key:
-            if r not in by_key[key]["routes"]:
-                by_key[key]["routes"].append(r)
+        near = [p for p in places if key in p["atoms"]
+                and (r in p["routes"] or distance_to_line(p["lat"], p["lng"], lines[r]) <= MAX_OFF_ROUTE_M)]
+        if near:
+            if r not in near[0]["routes"]:
+                near[0]["routes"].append(r)
             continue
-        lng, lat = lines[r][-1]
-        place = {"id": "e:" + r, "label": routes[r]["dest"], "lat": lat, "lng": lng, "stop": None,
-                 "atoms": [key], "routes": [r], "line": {}}
+        # Lines run either way and some are loops back to Castries, so the
+        # destination is taken as the point of the line farthest from Castries.
+        lng, lat = max(lines[r],
+                       key=lambda c: metres(castries["lat"], castries["lng"], c[1], c[0]))
+        place = {"id": "e:" + r, "label": routes[r]["dest"] + (" (%s)" % r if key in by_key else ""),
+                 "lat": lat, "lng": lng, "stop": None, "atoms": [key], "routes": [r], "line": {}}
         places.append(place)
-        by_key[key] = place
+        by_key.setdefault(key, place)
 
     for p in places:
         for r in p["routes"]:

@@ -53,11 +53,43 @@ class BuildTests(unittest.TestCase):
         self.assertIn("1B", p[0]["routes"])
         self.assertIn("vigie roundabout", p[0]["atoms"])
 
+    def test_same_name_far_apart_becomes_two_places(self):
+        gr = [p for p in self.db["places"] if "grande riviere" in p["atoms"]]
+        north = [p for p in gr if "1D" in p["routes"]]
+        east = [p for p in gr if "2B" in p["routes"]]
+        self.assertEqual(len(north), 1)
+        self.assertEqual(len(east), 1)
+        self.assertNotEqual(north[0]["id"], east[0]["id"])
+        self.assertNotEqual(north[0]["label"], east[0]["label"])
+
+    def test_all_mapped_routes_with_tables_have_fares(self):
+        for r in ["1B", "1D", "1E", "1F", "2A", "2B", "2C", "2H", "3A", "3B", "3C", "3D", "3E", "3F"]:
+            self.assertTrue(self.db["routes"][r]["hasFares"], r)
+
     def test_fares_for_sample_routes(self):
         self.assertIn("1B", self.db["fares"])
         self.assertIn("1E", self.db["fares"])
         self.assertTrue(self.db["routes"]["1B"]["hasFares"])
         self.assertFalse(self.db["routes"]["5A"]["hasFares"])
+
+    def test_line_end_places_are_far_from_castries(self):
+        castries = self.db["places"][0]
+        for p in self.db["places"]:
+            if p["id"].startswith("e:"):
+                d = bp.metres(castries["lat"], castries["lng"], p["lat"], p["lng"])
+                self.assertGreater(d, 1000, p["label"])  # 5B is a 1.4 km loop
+
+    def test_alias_place_uses_plain_name(self):
+        labels = [p["label"] for p in self.db["places"]]
+        self.assertIn("Marigot", labels)
+        self.assertIn("Odsan", labels)
+        self.assertNotIn("Odsan Gap", labels)
+
+    def test_towns_found_near_their_line(self):
+        for name, route in [("Canaries", "3E"), ("Anse La Raye", "3D"), ("Micoud", "2H")]:
+            p = [q for q in self.db["places"] if q["label"] == name]
+            self.assertEqual(len(p), 1, name)
+            self.assertIn(route, p[0]["routes"])
 
     def test_every_route_has_terminal(self):
         for name, r in self.db["routes"].items():

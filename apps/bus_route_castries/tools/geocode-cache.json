@@ -1,118 +1,733 @@
 {
- "Almondale @ 1B": [
+ "Almond Bay @ 1D ~near": [
+  14.0405999,
+  -60.970675
+ ],
+ "Almondale @ 1B ~near": [
   14.0190508,
   -60.9610405
  ],
- "Babonneau @ 1B": [
+ "Anse La Raye @ 3D ~near": [
+  13.9406175,
+  -61.0426925
+ ],
+ "Anse La Raye @ 3E ~near": [
+  13.9406175,
+  -61.0426925
+ ],
+ "Anse La Raye @ 3F ~near": [
+  13.9406175,
+  -61.0426925
+ ],
+ "Anse La Verdue @ 3E ~near": [
+  13.9119695,
+  -61.05654
+ ],
+ "Anse La Verdue @ 3F ~near": [
+  13.9119695,
+  -61.05654
+ ],
+ "Au Tabor @ 3D ~near": [
+  13.9447123,
+  -61.0405171
+ ],
+ "Au Tabor @ 3F ~near": [
+  13.9447123,
+  -61.0405171
+ ],
+ "Aupicon @ 2H ~near": [
+  13.7591233,
+  -60.9410663
+ ],
+ "Aupicon Gap @ 2H ~near": null,
+ "Aux Lyon @ 2B ~near": [
+  13.9469696,
+  -60.9119407
+ ],
+ "Babonneau @ 1B ~near": [
   14.0044403,
   -60.9453718
  ],
- "Balata @ 1B": [
+ "Balata @ 1B ~near": [
   14.0135434,
   -60.955225
  ],
- "Boguis @ 1B": [
+ "Barre D'Lisle @ 2C ~near": null,
+ "Barre De L'Isle @ 2B ~near": [
+  13.9245703,
+  -60.9627486
+ ],
+ "Barre De L'Isle @ 2C ~near": [
+  13.9245703,
+  -60.9627486
+ ],
+ "Barre Denis @ 3A ~near": [
+  13.96774,
+  -60.9937301
+ ],
+ "Barre St. Joseph @ 3A ~near": null,
+ "Belair @ 3A ~near": [
+  13.9574413,
+  -61.0000858
+ ],
+ "Belair @ 3C ~near": [
+  13.9574413,
+  -61.0000858
+ ],
+ "Belvedere @ 3E ~near": [
+  13.8920245,
+  -61.056162
+ ],
+ "Belvedere @ 3F ~near": [
+  13.8920245,
+  -61.056162
+ ],
+ "Bexon @ 2A ~near": [
+  13.9591858,
+  -60.9752292
+ ],
+ "Bexon @ 2B ~near": [
+  13.9591858,
+  -60.9752292
+ ],
+ "Bexon @ 2C ~near": [
+  13.9591858,
+  -60.9752292
+ ],
+ "Bexon @ 2H ~near": [
+  13.9591858,
+  -60.9752292
+ ],
+ "Bexon @ 3C ~near": [
+  13.9591858,
+  -60.9752292
+ ],
+ "Bisee @ 1F ~near": [
+  14.0241845,
+  -60.9749606
+ ],
+ "Blackstone @ 3B ~near": null,
+ "Boguis @ 1B ~near": [
   14.0112859,
   -60.9206894
  ],
- "Bois d'Orange @ 1E": [
-  14.0574814,
-  -60.9709366
+ "Bois d'Inde @ 3B ~near": [
+  13.942236,
+  -61.0085182
  ],
- "Cabishe @ 1B": null,
- "Cabishe Community @ 1B": null,
- "Cabishe Junction @ 1B": null,
- "Choc Bridge @ 1E": null,
- "Des Barras @ 1B": [
+ "Bois d'Orange @ 1E ~near": [
+  14.0567636,
+  -60.9607744
+ ],
+ "Bordelais @ 2C ~near": [
+  13.8954729,
+  -60.8965516
+ ],
+ "Bordelais @ 2H ~near": [
+  13.8954729,
+  -60.8965516
+ ],
+ "Bordelais Correctional Facility @ 2C ~near": [
+  13.8957155,
+  -60.8945579
+ ],
+ "Bordelais Junction @ 2C ~near": null,
+ "Bordelais Junction @ 2H ~near": null,
+ "Bouton @ 3F ~near": [
+  13.8795585,
+  -61.0706163
+ ],
+ "Bouton Community @ 3F ~near": null,
+ "Bouton Junction @ 3F ~near": null,
+ "Cabishe @ 1B ~near": null,
+ "Cabishe Community @ 1B ~near": null,
+ "Cabishe Junction @ 1B ~near": null,
+ "Caico @ 3C ~near": [
+  13.9182179,
+  -60.9927893
+ ],
+ "Canaries @ 3E ~near": [
+  13.9040756,
+  -61.0667837
+ ],
+ "Canaries @ 3F ~near": [
+  13.9040756,
+  -61.0667837
+ ],
+ "Cannelles Bridge @ 2H ~near": null,
+ "Cendre De Feu @ 3C ~near": null,
+ "China Town @ 3B ~near": [
+  14.0097168,
+  -60.9909873
+ ],
+ "Choc Bridge @ 1E ~near": null,
+ "Colombette @ 3F ~near": [
+  13.8672191,
+  -61.0493381
+ ],
+ "Coolie Town @ 3B ~near": [
+  13.957912,
+  -61.014601
+ ],
+ "Cul De Sac @ 2A ~near": [
+  13.9819626,
+  -60.9980464
+ ],
+ "Cul De Sac @ 2B ~near": [
+  13.9819626,
+  -60.9980464
+ ],
+ "Cul De Sac @ 2C ~near": [
+  13.9819626,
+  -60.9980464
+ ],
+ "Cul De Sac @ 2H ~near": [
+  13.9819626,
+  -60.9980464
+ ],
+ "Cul De Sac @ 3A ~near": [
+  13.9819626,
+  -60.9980464
+ ],
+ "Cul De Sac @ 3B ~near": [
+  13.9819626,
+  -60.9980464
+ ],
+ "Cul De Sac @ 3C ~near": [
+  13.9819626,
+  -60.9980464
+ ],
+ "Cul De Sac @ 3D ~near": [
+  13.9819626,
+  -60.9980464
+ ],
+ "Cul De Sac @ 3E ~near": [
+  13.9819626,
+  -60.9980464
+ ],
+ "Cul De Sac @ 3F ~near": [
+  13.9819626,
+  -60.9980464
+ ],
+ "Degazon @ 1D ~near": [
+  14.0282273,
+  -60.9504652
+ ],
+ "Deglos @ 2H ~near": [
+  13.9763678,
+  -60.9762527
+ ],
+ "Dennery Valley @ 2H ~near": null,
+ "Dennery Village @ 2C ~near": [
+  13.911665,
+  -60.889943
+ ],
+ "Dennery Village @ 2H ~near": [
+  13.911665,
+  -60.889943
+ ],
+ "Derniere Riviere @ 2B ~near": [
+  13.9517831,
+  -60.924482
+ ],
+ "Des Barras @ 1B ~near": [
   13.9925855,
   -60.9091469
  ],
- "Desrameaux @ 1E": [
+ "Desrameaux @ 1E ~near": [
   14.0339583,
   -60.9304604
  ],
- "Desreuisseaux @ 1E": null,
- "Fewee @ 1B": null,
- "Fond Assau @ 1B": [
+ "Desreuisseaux @ 1E ~near": null,
+ "Desruisseaux @ 2H ~near": [
+  13.7977123,
+  -60.9339452
+ ],
+ "Durandeau @ 3C ~near": [
+  13.9257797,
+  -60.993016
+ ],
+ "Fewee @ 1B ~near": null,
+ "Fond Assau @ 1B ~near": [
   13.9965047,
   -60.9364998
  ],
- "Garrand @ 1B": [
+ "Fond D'or @ 2C ~near": [
+  13.9336302,
+  -60.9329558
+ ],
+ "Fond D'or @ 2H ~near": [
+  13.9336302,
+  -60.9329558
+ ],
+ "Fond Manger @ 3B ~near": [
+  13.9652107,
+  -61.0088933
+ ],
+ "Fond Manger Community @ 3B ~near": null,
+ "Free Zone @ 2H ~near": [
+  13.7400611,
+  -60.9482354
+ ],
+ "Gardette @ 2B ~near": null,
+ "Garrand @ 1B ~near": [
   14.0061151,
   -60.934405
  ],
- "Inner Cabishe @ 1B": null,
- "Jacawee @ 1E": null,
- "La Borne @ 1E": [
+ "Goodlands @ 2A ~near": [
+  13.9947767,
+  -61.001035
+ ],
+ "Goodlands @ 2B ~near": [
+  13.9947767,
+  -61.001035
+ ],
+ "Goodlands @ 2C ~near": [
+  13.9947767,
+  -61.001035
+ ],
+ "Goodlands @ 2H ~near": [
+  13.9947767,
+  -61.001035
+ ],
+ "Goodlands @ 3A ~near": [
+  13.9947767,
+  -61.001035
+ ],
+ "Goodlands @ 3B ~near": [
+  13.9947767,
+  -61.001035
+ ],
+ "Goodlands @ 3C ~near": [
+  13.9947767,
+  -61.001035
+ ],
+ "Goodlands @ 3D ~near": [
+  13.9947767,
+  -61.001035
+ ],
+ "Goodlands @ 3E ~near": [
+  13.9947767,
+  -61.001035
+ ],
+ "Goodlands @ 3F ~near": [
+  13.9947767,
+  -61.001035
+ ],
+ "Grand Ravine @ 2B ~near": [
+  13.9417148,
+  -60.925984
+ ],
+ "Grande Riviere @ 1D ~near": [
+  14.0355904,
+  -60.9501192
+ ],
+ "Grande Riviere @ 2B ~near": [
+  13.9330848,
+  -60.9333233
+ ],
+ "Grande Riviere @ 2C ~near": [
+  13.9330848,
+  -60.9333233
+ ],
+ "Hewanorra International Airport @ 2H ~near": [
+  13.7343239,
+  -60.9538935
+ ],
+ "Hewanorra International Airport Junction @ 2H ~near": null,
+ "Inner Cabishe @ 1B ~near": null,
+ "Jacawee @ 1E ~near": null,
+ "Jacmel @ 3B ~near": [
+  13.949975,
+  -61.0152938
+ ],
+ "L'Abbayee @ 2A ~near": [
+  13.9438362,
+  -60.9762512
+ ],
+ "L'Abbayee @ 2B ~near": [
+  13.9438362,
+  -60.9762512
+ ],
+ "L'Abbayee @ 2H ~near": [
+  13.9438362,
+  -60.9762512
+ ],
+ "La Borne @ 1E ~near": [
   14.0446275,
   -60.9218245
  ],
- "La Croix @ 1B": [
-  14.005667,
-  -60.9302959
+ "La Caye @ 2C ~near": [
+  13.9327471,
+  -60.9047028
  ],
- "La Feuille @ 1E": [
+ "La Croix @ 1B ~near": [
+  13.9988441,
+  -60.9160862
+ ],
+ "La Croix Maingot @ 3A ~near": [
+  13.9648255,
+  -61.0043335
+ ],
+ "La Croix Maingot @ 3B ~near": [
+  13.9648255,
+  -61.0043335
+ ],
+ "La Croix Maingot @ 3C ~near": [
+  13.9648255,
+  -61.0043335
+ ],
+ "La Croix Maingot @ 3D ~near": [
+  13.9648255,
+  -61.0043335
+ ],
+ "La Croix Maingot @ 3E ~near": [
+  13.9648255,
+  -61.0043335
+ ],
+ "La Croix Maingot @ 3F ~near": [
+  13.9648255,
+  -61.0043335
+ ],
+ "La Feuille @ 1E ~near": [
   14.0607267,
   -60.9422679
  ],
- "La Guerre @ 1B": [
+ "La Guerre @ 1B ~near": [
   14.0214252,
   -60.9294442
  ],
- "Malgretoute @ 1E": [
+ "La Perle @ 2B ~near": null,
+ "La Ressource @ 2B ~near": [
+  13.9444278,
+  -60.9132455
+ ],
+ "La Ressource @ 2C ~near": [
+  13.9444278,
+  -60.9132455
+ ],
+ "Malgretoute @ 1E ~near": [
   14.0419219,
   -60.9236098
  ],
- "Marquis @ 1B": [
-  14.0253367,
-  -60.9122869
+ "Malgretoute @ 2H ~near": [
+  13.8409883,
+  -60.9046831
  ],
- "Monchy @ 1E": [
+ "Mamiku @ 2H ~near": [
+  13.8658556,
+  -60.903684
+ ],
+ "Marc @ 2A ~near": [
+  14.011188,
+  -60.9884528
+ ],
+ "Marc @ 2B ~near": [
+  13.9382244,
+  -60.9752734
+ ],
+ "Marigot @ 3B ~near": [
+  13.9641519,
+  -61.017068
+ ],
+ "Marigot @ 3C ~near": [
+  13.9690755,
+  -61.0083647
+ ],
+ "Marigot @ 3D ~near": [
+  13.9641519,
+  -61.017068
+ ],
+ "Marigot @ 3F ~near": [
+  13.9641519,
+  -61.017068
+ ],
+ "Marigot Junction @ 3B ~near": null,
+ "Marquis @ 1B ~near": [
+  14.0120757,
+  -60.9870254
+ ],
+ "Massacre @ 3D ~near": [
+  13.9466551,
+  -61.0331497
+ ],
+ "Massacre @ 3F ~near": [
+  13.9466551,
+  -61.0331497
+ ],
+ "Massacre Junction @ 3D ~near": null,
+ "Massy @ 1D ~near": [
+  14.012732,
+  -60.9890972
+ ],
+ "Micoud @ 2H ~near": [
+  13.8200373,
+  -60.8975622
+ ],
+ "Millennium Heights Medical Complex @ 2A ~near": null,
+ "Millennium Highway @ 2A ~near": [
+  14.0049474,
+  -61.0125178
+ ],
+ "Millennium Highway @ 2B ~near": [
+  14.0065852,
+  -61.0006135
+ ],
+ "Millennium Highway @ 2C ~near": [
+  14.0083354,
+  -60.993435
+ ],
+ "Millennium Highway @ 3C ~near": [
+  13.9840325,
+  -60.9982243
+ ],
+ "Millet @ 3C ~near": [
+  13.9024808,
+  -60.9951395
+ ],
+ "Mon Repos @ 2H ~near": [
+  13.8578801,
+  -60.9034185
+ ],
+ "Monchy @ 1E ~near": [
   14.0533356,
   -60.9300306
  ],
- "Mongiraud @ 1E": [
+ "Mongiraud @ 1E ~near": [
   14.0630655,
   -60.9551304
  ],
- "Mongiraud Junction @ 1E": null,
- "Monier @ 1B": [
+ "Mongiraud Junction @ 1E ~near": null,
+ "Monier @ 1B ~near": [
   14.0317455,
   -60.9458847
  ],
- "Morne Citron @ 1B": null,
- "Morne Dudon @ 1B": [
-  14.0106003,
-  -60.9677518
+ "Monier @ 1D ~near": [
+  14.0317455,
+  -60.9458847
  ],
- "Paix Bouche @ 1B": [
+ "Morne Ciseaux @ 3B ~near": [
+  13.9372692,
+  -61.00445
+ ],
+ "Morne Citron @ 1B ~near": null,
+ "Morne D'or @ 3B ~near": [
+  13.9504969,
+  -61.0069402
+ ],
+ "Morne Dudon @ 1B ~near": [
+  14.0109524,
+  -60.9791938
+ ],
+ "Morne Fortune @ 2A ~near": [
+  13.9997079,
+  -60.995659
+ ],
+ "Morne Fortune @ 2B ~near": [
+  13.9948388,
+  -60.9987166
+ ],
+ "Morne Fortune @ 2C ~near": [
+  13.9948388,
+  -60.9987166
+ ],
+ "Morne Fortune @ 2H ~near": [
+  13.9997079,
+  -60.995659
+ ],
+ "Morne Fortune @ 3A ~near": [
+  13.9948388,
+  -60.9987166
+ ],
+ "Morne Fortune @ 3B ~near": [
+  13.9948388,
+  -60.9987166
+ ],
+ "Morne Fortune @ 3C ~near": [
+  13.9948388,
+  -60.9987166
+ ],
+ "Morne Fortune @ 3D ~near": [
+  13.9948388,
+  -60.9987166
+ ],
+ "Morne Fortune @ 3E ~near": [
+  13.9948388,
+  -60.9987166
+ ],
+ "Morne Fortune @ 3F ~near": [
+  13.9997079,
+  -60.995659
+ ],
+ "Morne Road @ 3A ~near": [
+  13.9843186,
+  -60.9978057
+ ],
+ "Morne Serpent @ 1D ~near": [
+  14.03472,
+  -60.9567697
+ ],
+ "New Gas Station @ 2A ~near": null,
+ "Norbert @ 1D ~near": [
+  14.0425464,
+  -60.9498954
+ ],
+ "Odsan @ 2A ~near": [
+  13.9748416,
+  -60.986785
+ ],
+ "Odsan @ 2H ~near": [
+  13.9748416,
+  -60.986785
+ ],
+ "Odsan @ 3A ~near": [
+  13.9748416,
+  -60.986785
+ ],
+ "Old Dump @ 2A ~near": null,
+ "Owen King European Union Hospital @ 2A ~near": null,
+ "Owen King European Union Hospital Junction @ 2A ~near": null,
+ "Paix Bouche @ 1B ~near": [
   14.018391,
   -60.9388159
  ],
- "Plateau @ 1B": [
+ "Pierrot @ 2H ~near": [
+  13.7690491,
+  -60.9439264
+ ],
+ "Pierrot Junction @ 2H ~near": null,
+ "Plateau @ 1B ~near": [
   14.0251739,
   -60.9339013
  ],
- "Riviere Mitan @ 1E": [
+ "Praslin @ 2H ~near": [
+  13.8741636,
+  -60.8986846
+ ],
+ "Quatre Chemin @ 3F ~near": null,
+ "Ravine Pavee @ 3A ~near": [
+  14.0087839,
+  -60.9914261
+ ],
+ "Ravine Poisson @ 2A ~near": [
+  13.9315794,
+  -60.9734033
+ ],
+ "Ravine Poisson @ 2B ~near": [
+  13.9315794,
+  -60.9734033
+ ],
+ "Ravine Poisson @ 2C ~near": [
+  13.9315794,
+  -60.9734033
+ ],
+ "Ravine Poisson @ 2H ~near": [
+  13.9315794,
+  -60.9734033
+ ],
+ "Richfond @ 2B ~near": [
+  13.9343861,
+  -60.9224173
+ ],
+ "Richfond @ 2C ~near": [
+  13.9343861,
+  -60.9224173
+ ],
+ "Riviere Mitan @ 1E ~near": [
   14.0502315,
   -60.937378
  ],
- "Riviere Mitan Community @ 1E": null,
- "Riviere Mitan Junction @ 1E": null,
- "Savannes A Haut @ 1B": null,
- "Ti Dauphin @ 1E": [
+ "Riviere Mitan Community @ 1E ~near": null,
+ "Riviere Mitan Junction @ 1E ~near": null,
+ "Roseau @ 3B ~near": [
+  13.9536309,
+  -61.0244282
+ ],
+ "Roseau @ 3C ~near": [
+  13.945756,
+  -60.9916332
+ ],
+ "Roseau @ 3D ~near": [
+  13.9536309,
+  -61.0244282
+ ],
+ "Roseau @ 3E ~near": [
+  13.9536309,
+  -61.0244282
+ ],
+ "Roseau @ 3F ~near": [
+  13.9536309,
+  -61.0244282
+ ],
+ "Sarrot @ 3C ~near": null,
+ "Savannes A Haut @ 1B ~near": null,
+ "Sir Arthur Lewis Community College @ 2A ~near": null,
+ "Sir Arthur Lewis Community College @ 3A ~near": null,
+ "Sir Arthur Lewis Community College @ 3D ~near": null,
+ "Soufriere @ 3F ~near": [
+  13.8522266,
+  -61.0238291
+ ],
+ "Summersdale @ 1F ~near": [
+  14.0259315,
+  -60.9763078
+ ],
+ "Tete Chemin @ 3C ~near": [
+  13.9053877,
+  -60.9954071
+ ],
+ "Tete Marc @ 2A ~near": null,
+ "Thomazo @ 2B ~near": [
+  13.932776,
+  -60.9395743
+ ],
+ "Thomazo @ 2C ~near": [
+  13.932776,
+  -60.9395743
+ ],
+ "Ti Colon @ 3A ~near": [
+  13.9705727,
+  -61.0034538
+ ],
+ "Ti Colon @ 3B ~near": [
+  13.9705727,
+  -61.0034538
+ ],
+ "Ti Dauphin @ 1E ~near": [
   14.0412528,
   -60.9315442
  ],
- "Ti Morne @ 1B": [
+ "Ti Kaye @ 3F ~near": [
+  13.9261612,
+  -61.0516476
+ ],
+ "Ti Morne @ 1B ~near": [
   14.0242771,
   -60.9546537
  ],
- "Union @ 1B": [
+ "Ti Rocher @ 2H ~near": [
+  13.9937858,
+  -60.9676071
+ ],
+ "Ti Rocher Junction @ 2H ~near": null,
+ "Union @ 1B ~near": [
   14.0234296,
   -60.9583729
  ],
- "Vieux Sucre @ 1E": null,
- "Vieux Sucre Community @ 1E": null,
- "Vieux Sucre Junction @ 1E": null
+ "Union @ 1D ~near": [
+  14.0234296,
+  -60.9583729
+ ],
+ "Vanard @ 3C ~near": [
+  13.9439306,
+  -60.9941396
+ ],
+ "Venus @ 3C ~near": null,
+ "Vieux Fort @ 2H ~near": [
+  13.7277133,
+  -60.9527504
+ ],
+ "Vieux Sucre @ 1E ~near": null,
+ "Vieux Sucre Community @ 1E ~near": null,
+ "Vieux Sucre Junction @ 1E ~near": null
 }

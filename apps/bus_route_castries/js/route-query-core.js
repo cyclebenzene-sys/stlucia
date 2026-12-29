@@ -158,12 +158,17 @@
     for (var i = 0; i < atoms.length; i++) if (list.indexOf(atoms[i]) >= 0) return true;
     return false;
   }
+  // When several rows list the same trip, the row naming fewer places is the
+  // more specific one, so it wins.
   function tableFare(rows, a, b, t) {
+    var best = null, bestSize = Infinity;
     for (var i = 0; i < rows.length; i++) {
       var o = rows[i][0], d = rows[i][1];
-      if ((overlaps(o, a) && overlaps(d, b)) || (overlaps(o, b) && overlaps(d, a))) return rows[i][2][t];
+      if ((overlaps(o, a) && overlaps(d, b)) || (overlaps(o, b) && overlaps(d, a))) {
+        if (o.length + d.length < bestSize) { best = rows[i][2][t]; bestSize = o.length + d.length; }
+      }
     }
-    return null;
+    return best;
   }
   function castriesFare(rows, place, t) {
     if (place.atoms.indexOf('castries') >= 0) return 0;

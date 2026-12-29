@@ -93,9 +93,11 @@ const fixture = {
     { id: 'a:y', label: 'Y', stop: null, atoms: ['y'], routes: ['R2'], line: {} },
     { id: 'a:z', label: 'Z', stop: null, atoms: ['z'], routes: ['R1'], line: {} },
     { id: 'a:w', label: 'W', stop: null, atoms: ['w'], routes: ['R1'], line: {} },
+    { id: 'a:v', label: 'V', stop: null, atoms: ['v'], routes: ['R1'], line: {} },
   ],
   fares: {
-    R1: [[['castries'], ['p'], F(2.5)], [['p'], ['q'], F(3)], [['castries'], ['z'], F(2)], [['p'], ['w'], F(2)]],
+    R1: [[['castries'], ['p'], F(2.5)], [['p'], ['q'], F(3)], [['castries'], ['z'], F(2)], [['p'], ['w'], F(2)],
+      [['castries'], ['v', 'z', 'q'], F(4)], [['castries'], ['v'], F(4.5)]],
     R2: [[['castries'], ['y'], F(2.75)], [['p', 'q'], ['castries'], F(2.25)], [['q'], ['p'], F(2)]],
   },
 };
@@ -104,6 +106,10 @@ const byId = (db, id) => db.places.find((p) => p.id === id);
 test('fareOnRoute: listed pair is official in either direction', () => {
   assert.deepEqual(RQ.fareOnRoute(fixture, 'R1', byId(fixture, 'a:q'), byId(fixture, 'a:p'), 'adult'), { amount: 3, official: true });
   assert.deepEqual(RQ.fareOnRoute(fixture, 'R2', byId(fixture, 's0'), byId(fixture, 'a:q'), 'night'), { amount: 3.25, official: true });
+});
+
+test('fareOnRoute: when two rows list the same trip, the row naming fewer places wins', () => {
+  assert.deepEqual(RQ.fareOnRoute(fixture, 'R1', byId(fixture, 's0'), byId(fixture, 'a:v'), 'adult'), { amount: 4.5, official: true });
 });
 
 test('fareOnRoute: unlisted pair is estimated from the dearer Castries fare', () => {
@@ -175,4 +181,29 @@ test('real data: Castries to Gros Islet Town is still 1A, EC$2.75', () => {
   const t = RQ.planTrip(places, idOf('Castries'), idOf('Gros Islet Town'), 'adult');
   assert.deepEqual(t.legs.map((l) => l.route), ['1A']);
   assert.deepEqual(t.total, { amount: 2.75, official: true });
+});
+
+// All routes, values checked against assets/fare_table.pdf
+const trip = (a, b, t = 'adult') => RQ.planTrip(places, idOf(a), idOf(b), t);
+test('real data: Castries to Soufriere is 3F, EC$9.00', () => {
+  const t = trip('Castries', 'Soufriere');
+  assert.deepEqual(t.legs.map((l) => l.route), ['3F']);
+  assert.deepEqual(t.total, { amount: 9, official: true });
+});
+test('real data: Castries to Vieux Fort is 2H, EC$9.00, night EC$12.75', () => {
+  assert.deepEqual(trip('Castries', 'Vieux Fort').total, { amount: 9, official: true });
+  assert.deepEqual(trip('Castries', 'Vieux Fort', 'night').total, { amount: 12.75, official: true });
+});
+test('real data: Dennery Village to Micoud is EC$3.75', () => {
+  const t = trip('Dennery Village', 'Micoud');
+  assert.deepEqual(t.legs.map((l) => l.route), ['2H']);
+  assert.deepEqual(t.total, { amount: 3.75, official: true });
+});
+test('real data: Rodney Bay to Soufriere changes in Castries, EC$11.50', () => {
+  const t = trip('Rodney Bay', 'Soufriere');
+  assert.deepEqual(t.legs.map((l) => [l.route, l.fare.amount]), [['1A', 2.5], ['3F', 9]]);
+  assert.deepEqual(t.total, { amount: 11.5, official: true });
+});
+test('real data: Castries to Grande Riviere (1D) is EC$2.50', () => {
+  assert.deepEqual(trip('Castries', 'Grande Riviere (1D)').total, { amount: 2.5, official: true });
 });
