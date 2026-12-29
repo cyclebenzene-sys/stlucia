@@ -149,6 +149,85 @@
     return Object.keys(found).sort();
   }
 
+  // ---------- all routes (db = ROUTE_PLACES from data/route_places.js) ----------
+  function placeById(db, id) {
+    for (var i = 0; i < db.places.length; i++) if (db.places[i].id === id) return db.places[i];
+    return null;
+  }
+  function overlaps(list, atoms) {
+    for (var i = 0; i < atoms.length; i++) if (list.indexOf(atoms[i]) >= 0) return true;
+    return false;
+  }
+  function tableFare(rows, a, b, t) {
+    for (var i = 0; i < rows.length; i++) {
+      var o = rows[i][0], d = rows[i][1];
+      if ((overlaps(o, a) && overlaps(d, b)) || (overlaps(o, b) && overlaps(d, a))) return rows[i][2][t];
+    }
+    return null;
+  }
+  function castriesFare(rows, place, t) {
+    if (place.atoms.indexOf('castries') >= 0) return 0;
+    return tableFare(rows, ['castries'], place.atoms, t);
+  }
+
+  function fareOnRoute(db, route, a, b, ticket) {
+    var t = TICKETS.indexOf(ticket);
+    if (t < 0) t = 0;
+    if (route === '1A' && a.stop !== null && a.stop !== undefined && b.stop !== null && b.stop !== undefined) {
+      return fare(a.stop, b.stop, ticket);
+    }
+    var rows = db.fares[route];
+    if (!rows) return null;
+    var listed = tableFare(rows, a.atoms, b.atoms, t);
+    if (listed !== null) return { amount: listed, official: true };
+    var ca = castriesFare(rows, a, t), cb = castriesFare(rows, b, t);
+    if (ca === null && cb === null) return null;
+    return { amount: Math.max(ca || 0, cb || 0), official: false };
+  }
+
+  // Better leg first: has a fare, official, cheaper, route 1A, route name.
+  function betterLeg(x, y) {
+    var fx = x.fare, fy = y.fare;
+    if (!!fx !== !!fy) return fx ? -1 : 1;
+    if (fx && fy) {
+      if (fx.official !== fy.official) return fx.official ? -1 : 1;
+      if (fx.amount !== fy.amount) return fx.amount - fy.amount;
+    }
+    if ((x.route === '1A') !== (y.route === '1A')) return x.route === '1A' ? -1 : 1;
+    return x.route < y.route ? -1 : x.route > y.route ? 1 : 0;
+  }
+  function bestLeg(db, routes, a, b, ticket) {
+    var legs = routes.map(function (r) {
+      return { route: r, fromId: a.id, toId: b.id, fare: fareOnRoute(db, r, a, b, ticket) };
+    });
+    legs.sort(betterLeg);
+    return legs[0] || null;
+  }
+  function addFares(legs) {
+    var amount = 0, official = true;
+    for (var i = 0; i < legs.length; i++) {
+      if (!legs[i] || !legs[i].fare) return null;
+      amount += legs[i].fare.amount;
+      official = official && legs[i].fare.official;
+    }
+    return { amount: Math.round(amount * 100) / 100, official: official };
+  }
+
+  function planTrip(db, fromId, toId, ticket) {
+    if (fromId === toId) return { error: 'same' };
+    var a = placeById(db, fromId), b = placeById(db, toId);
+    if (!a || !b) return { error: 'unknown' };
+    var shared = a.routes.filter(function (r) { return b.routes.indexOf(r) >= 0; });
+    var legs;
+    if (shared.length) {
+      legs = [bestLeg(db, shared, a, b, ticket)];
+    } else {
+      var hub = db.places[0]; // Castries
+      legs = [bestLeg(db, a.routes, a, hub, ticket), bestLeg(db, b.routes, hub, b, ticket)];
+    }
+    return { legs: legs, total: addFares(legs), transfer: legs.length > 1 };
+  }
+
   var HOME_KEY = 'slbus.home';
   function loadHome(storage) {
     try {
@@ -171,6 +250,9 @@
     TICKETS: TICKETS,
     TICKET_LABELS: TICKET_LABELS,
     fare: fare,
+    fareOnRoute: fareOnRoute,
+    planTrip: planTrip,
+    placeById: placeById,
     metres: metres,
     nearestStop: nearestStop,
     routesNearStop: routesNearStop,

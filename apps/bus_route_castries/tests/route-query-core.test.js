@@ -76,3 +76,98 @@ test('home point survives bad storage and round-trips', () => {
   RQ.clearHome(s);
   assert.equal(RQ.loadHome(s), null);
 });
+
+// ---------- all routes: places, fares on any route, Castries transfers ----------
+function F(a) { return [a, a - 0.5, a - 1, a + 1]; }
+const fixture = {
+  routes: {
+    R1: { label: 'R1 One', hasFares: true, terminal: [14.0, -61.0] },
+    R2: { label: 'R2 Two', hasFares: true, terminal: [14.0, -61.001] },
+    R3: { label: 'R3 Three', hasFares: false, terminal: [14.0, -61.002] },
+  },
+  places: [
+    { id: 's0', label: 'Castries', stop: 0, atoms: ['castries'], routes: ['R1', 'R2', 'R3'], line: {} },
+    { id: 'a:p', label: 'P', stop: null, atoms: ['p'], routes: ['R1', 'R2'], line: {} },
+    { id: 'a:q', label: 'Q', stop: null, atoms: ['q'], routes: ['R1', 'R2'], line: {} },
+    { id: 'e:R3', label: 'X', stop: null, atoms: ['x'], routes: ['R3'], line: {} },
+    { id: 'a:y', label: 'Y', stop: null, atoms: ['y'], routes: ['R2'], line: {} },
+    { id: 'a:z', label: 'Z', stop: null, atoms: ['z'], routes: ['R1'], line: {} },
+  ],
+  fares: {
+    R1: [[['castries'], ['p'], F(2.5)], [['p'], ['q'], F(3)], [['castries'], ['z'], F(2)]],
+    R2: [[['castries'], ['y'], F(2.75)], [['p', 'q'], ['castries'], F(2.25)], [['q'], ['p'], F(2)]],
+  },
+};
+const byId = (db, id) => db.places.find((p) => p.id === id);
+
+test('fareOnRoute: listed pair is official in either direction', () => {
+  assert.deepEqual(RQ.fareOnRoute(fixture, 'R1', byId(fixture, 'a:q'), byId(fixture, 'a:p'), 'adult'), { amount: 3, official: true });
+  assert.deepEqual(RQ.fareOnRoute(fixture, 'R2', byId(fixture, 's0'), byId(fixture, 'a:q'), 'night'), { amount: 3.25, official: true });
+});
+
+test('fareOnRoute: unlisted pair is estimated from the dearer Castries fare', () => {
+  assert.deepEqual(RQ.fareOnRoute(fixture, 'R1', byId(fixture, 'a:p'), byId(fixture, 'a:z'), 'adult'), { amount: 2.5, official: false });
+});
+
+test('fareOnRoute: route without a fare table gives null', () => {
+  assert.equal(RQ.fareOnRoute(fixture, 'R3', byId(fixture, 's0'), byId(fixture, 'e:R3'), 'adult'), null);
+});
+
+test('planTrip: shared routes pick the cheapest official one', () => {
+  const t = RQ.planTrip(fixture, 'a:p', 'a:q', 'adult');
+  assert.equal(t.transfer, false);
+  assert.equal(t.legs.length, 1);
+  assert.equal(t.legs[0].route, 'R2');
+  assert.deepEqual(t.total, { amount: 2, official: true });
+});
+
+test('planTrip: no shared route goes through Castries in two legs', () => {
+  const t = RQ.planTrip(fixture, 'a:z', 'a:y', 'adult');
+  assert.equal(t.transfer, true);
+  assert.deepEqual(t.legs.map((l) => [l.route, l.fromId, l.toId]), [['R1', 'a:z', 's0'], ['R2', 's0', 'a:y']]);
+  assert.deepEqual(t.total, { amount: 4.75, official: true });
+});
+
+test('planTrip: a leg without a fare makes the total unknown', () => {
+  const t = RQ.planTrip(fixture, 'e:R3', 'a:y', 'adult');
+  assert.equal(t.transfer, true);
+  assert.equal(t.legs[0].fare, null);
+  assert.equal(t.total, null);
+});
+
+test('planTrip: same place twice is an error', () => {
+  assert.deepEqual(RQ.planTrip(fixture, 'a:p', 'a:p', 'adult'), { error: 'same' });
+});
+
+// Real generated data
+const places = (() => {
+  const ctx = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'data', 'route_places.js'), 'utf8') + ';this.out=ROUTE_PLACES;', ctx);
+  return ctx.out;
+})();
+const idOf = (label) => places.places.find((p) => p.label === label).id;
+
+test('real data: Castries to Monchy is 1E, EC$3.00 official', () => {
+  const t = RQ.planTrip(places, idOf('Castries'), idOf('Monchy'), 'adult');
+  assert.deepEqual(t.legs.map((l) => l.route), ['1E']);
+  assert.deepEqual(t.total, { amount: 3, official: true });
+});
+
+test('real data: Vigie Roundabout to Babonneau is 1B, EC$2.25 official', () => {
+  const t = RQ.planTrip(places, idOf('Vigie Roundabout'), idOf('Babonneau'), 'adult');
+  assert.deepEqual(t.legs.map((l) => l.route), ['1B']);
+  assert.deepEqual(t.total, { amount: 2.25, official: true });
+});
+
+test('real data: Rodney Bay to Babonneau changes in Castries, EC$5.25', () => {
+  const t = RQ.planTrip(places, idOf('Rodney Bay'), idOf('Babonneau'), 'adult');
+  assert.equal(t.transfer, true);
+  assert.deepEqual(t.legs.map((l) => [l.route, l.fare.amount]), [['1A', 2.5], ['1B', 2.75]]);
+  assert.deepEqual(t.total, { amount: 5.25, official: true });
+});
+
+test('real data: Castries to Gros Islet Town is still 1A, EC$2.75', () => {
+  const t = RQ.planTrip(places, idOf('Castries'), idOf('Gros Islet Town'), 'adult');
+  assert.deepEqual(t.legs.map((l) => l.route), ['1A']);
+  assert.deepEqual(t.total, { amount: 2.75, official: true });
+});
