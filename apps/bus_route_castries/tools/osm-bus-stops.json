@@ -1,0 +1,947 @@
+{
+ "source": "OpenStreetMap contributors, ODbL",
+ "stops": [
+  {
+   "id": "node/10815321120",
+   "lat": 13.9436732,
+   "lng": -60.9939651,
+   "name": ""
+  },
+  {
+   "id": "node/10815321121",
+   "lat": 13.9227142,
+   "lng": -60.9902408,
+   "name": ""
+  },
+  {
+   "id": "node/10815321122",
+   "lat": 13.9175992,
+   "lng": -60.9927695,
+   "name": ""
+  },
+  {
+   "id": "node/10816777194",
+   "lat": 14.0624398,
+   "lng": -60.9553258,
+   "name": "Gros Islet Bus Shelter"
+  },
+  {
+   "id": "node/1224783022",
+   "lat": 14.080842,
+   "lng": -60.9526854,
+   "name": "1A"
+  },
+  {
+   "id": "node/12650620911",
+   "lat": 13.7984729,
+   "lng": -60.9194352,
+   "name": ""
+  },
+  {
+   "id": "node/13230523812",
+   "lat": 14.0997874,
+   "lng": -60.9437902,
+   "name": ""
+  },
+  {
+   "id": "node/13685693500",
+   "lat": 14.0345385,
+   "lng": -60.9704558,
+   "name": "Choc Bus Stop (South Bound)"
+  },
+  {
+   "id": "node/2612618717",
+   "lat": 14.0117562,
+   "lng": -60.9879297,
+   "name": "Gros Islet Bus Stop (1A)"
+  },
+  {
+   "id": "node/281685753",
+   "lat": 14.0965919,
+   "lng": -60.9444323,
+   "name": ""
+  },
+  {
+   "id": "node/281686911",
+   "lat": 14.0979558,
+   "lng": -60.9323687,
+   "name": ""
+  },
+  {
+   "id": "node/286804269",
+   "lat": 14.0679905,
+   "lng": -60.9534242,
+   "name": "Baywalk Mall Bus Stop"
+  },
+  {
+   "id": "node/288158142",
+   "lat": 13.9365976,
+   "lng": -60.9153727,
+   "name": ""
+  },
+  {
+   "id": "node/3586328844",
+   "lat": 14.0347634,
+   "lng": -60.9703181,
+   "name": "Choc Bus Stop (North Bound)"
+  },
+  {
+   "id": "node/3769754781",
+   "lat": 13.9315444,
+   "lng": -60.9315665,
+   "name": "Grand Riviere Bus Stop"
+  },
+  {
+   "id": "node/3958508924",
+   "lat": 14.0162526,
+   "lng": -60.9915698,
+   "name": "Serenity Park -Routes (1A, 1B,1C, 1D, IE, 5F)"
+  },
+  {
+   "id": "node/3958542629",
+   "lat": 14.0689392,
+   "lng": -60.9501441,
+   "name": "Supermarket Bus Stop"
+  },
+  {
+   "id": "node/3958550280",
+   "lat": 14.0169206,
+   "lng": -60.9916703,
+   "name": "Lucelec - Route 1A"
+  },
+  {
+   "id": "node/3958550880",
+   "lat": 14.0119298,
+   "lng": -60.9880143,
+   "name": "Monchy Bus Stop (1E)"
+  },
+  {
+   "id": "node/3958550993",
+   "lat": 14.0346506,
+   "lng": -60.969027,
+   "name": "Union bus stop"
+  },
+  {
+   "id": "node/3958554342",
+   "lat": 14.0630655,
+   "lng": -60.9551304,
+   "name": "Monchy-Mongiraud Bus Shelter"
+  },
+  {
+   "id": "node/3958555028",
+   "lat": 13.9496193,
+   "lng": -61.0163399,
+   "name": "Jacmel Bus Shelter"
+  },
+  {
+   "id": "node/3958555500",
+   "lat": 14.0101351,
+   "lng": -60.988992,
+   "name": "Castries to Ciceron - Route 5F"
+  },
+  {
+   "id": "node/3958556057",
+   "lat": 14.0226508,
+   "lng": -60.9835833,
+   "name": "Bus Stop: Route 1A/1B"
+  },
+  {
+   "id": "node/3958599474",
+   "lat": 14.0399562,
+   "lng": -60.9693725,
+   "name": "Route 1A/1E/1D"
+  },
+  {
+   "id": "node/3958638048",
+   "lat": 14.0118467,
+   "lng": -60.9886107,
+   "name": "Babonneau Bus Stop (1B)"
+  },
+  {
+   "id": "node/3958650971",
+   "lat": 14.0119352,
+   "lng": -60.9889006,
+   "name": "La Clery Bus / Vigie Bus Stop"
+  },
+  {
+   "id": "node/3958857646",
+   "lat": 14.0531463,
+   "lng": -60.9307173,
+   "name": "Monchy Bus Shelter"
+  },
+  {
+   "id": "node/3960076056",
+   "lat": 14.0658062,
+   "lng": -60.9568028,
+   "name": "Route 1A to Castries Bus Stop"
+  },
+  {
+   "id": "node/3960088419",
+   "lat": 14.0663441,
+   "lng": -60.9568504,
+   "name": "Route 1A to Gros Islet Bus Stop"
+  },
+  {
+   "id": "node/3988164280",
+   "lat": 14.0481878,
+   "lng": -60.9688469,
+   "name": ""
+  },
+  {
+   "id": "node/3989252666",
+   "lat": 13.9469612,
+   "lng": -61.0367018,
+   "name": ""
+  },
+  {
+   "id": "node/3997885993",
+   "lat": 14.01091,
+   "lng": -60.9869548,
+   "name": "Morne-Du-Don Bus Stop"
+  },
+  {
+   "id": "node/3997888847",
+   "lat": 13.9173197,
+   "lng": -60.8923479,
+   "name": "Hill top bus stop"
+  },
+  {
+   "id": "node/3997890187",
+   "lat": 13.9839426,
+   "lng": -60.9976654,
+   "name": ""
+  },
+  {
+   "id": "node/3997890620",
+   "lat": 13.9531,
+   "lng": -61.0232719,
+   "name": "Greeny"
+  },
+  {
+   "id": "node/3997891847",
+   "lat": 13.752185,
+   "lng": -60.9895344,
+   "name": "La Croix Bus stop"
+  },
+  {
+   "id": "node/3997891874",
+   "lat": 14.0117835,
+   "lng": -60.9885236,
+   "name": "Bisee Bus Stop"
+  },
+  {
+   "id": "node/3997893740",
+   "lat": 13.7918204,
+   "lng": -60.9554181,
+   "name": "BelleVue Bus Stop"
+  },
+  {
+   "id": "node/3997893830",
+   "lat": 14.0090982,
+   "lng": -60.9889389,
+   "name": ""
+  },
+  {
+   "id": "node/3997893831",
+   "lat": 14.0091821,
+   "lng": -60.9889361,
+   "name": "route 2H"
+  },
+  {
+   "id": "node/3997893858",
+   "lat": 14.0476675,
+   "lng": -60.9694769,
+   "name": "corinth"
+  },
+  {
+   "id": "node/3997894757",
+   "lat": 13.7536924,
+   "lng": -60.9962807,
+   "name": "Kennedy Highway Bus Stop"
+  },
+  {
+   "id": "node/3997894758",
+   "lat": 14.0495524,
+   "lng": -60.9682294,
+   "name": ""
+  },
+  {
+   "id": "node/3997895071",
+   "lat": 13.8141288,
+   "lng": -60.901648,
+   "name": "Ti Rocher, Micoud Bus Stop"
+  },
+  {
+   "id": "node/3997895207",
+   "lat": 13.8177035,
+   "lng": -60.9010172,
+   "name": "Bus stop"
+  },
+  {
+   "id": "node/3997897588",
+   "lat": 13.7457671,
+   "lng": -60.9593231,
+   "name": "La Ressource"
+  },
+  {
+   "id": "node/3997900663",
+   "lat": 14.0088251,
+   "lng": -60.9903475,
+   "name": "Tapion Hospital Bus Stop"
+  },
+  {
+   "id": "node/3997905728",
+   "lat": 13.9413091,
+   "lng": -61.0430554,
+   "name": "Anse La Raye Village bus stop"
+  },
+  {
+   "id": "node/3997911380",
+   "lat": 13.7767374,
+   "lng": -61.0460296,
+   "name": ""
+  },
+  {
+   "id": "node/3997915922",
+   "lat": 13.9128988,
+   "lng": -60.8948652,
+   "name": "Dennery bus stop"
+  },
+  {
+   "id": "node/3997917400",
+   "lat": 14.0527614,
+   "lng": -60.9666632,
+   "name": ""
+  },
+  {
+   "id": "node/3997945614",
+   "lat": 13.8117857,
+   "lng": -60.9291174,
+   "name": "La Courville Bus Stop"
+  },
+  {
+   "id": "node/3999935753",
+   "lat": 13.8198787,
+   "lng": -60.9300322,
+   "name": ""
+  },
+  {
+   "id": "node/4000002759",
+   "lat": 13.8140399,
+   "lng": -60.9018935,
+   "name": "Ti Rocher-Micoud Bus Stop"
+  },
+  {
+   "id": "node/4001561952",
+   "lat": 13.8095566,
+   "lng": -60.9148265,
+   "name": "Dugar Bus Stop"
+  },
+  {
+   "id": "node/4003018259",
+   "lat": 14.0103239,
+   "lng": -60.9897727,
+   "name": "Castries to Odsan/Cul-de-Sac BusStand"
+  },
+  {
+   "id": "node/4003215635",
+   "lat": 14.0081261,
+   "lng": -60.9918493,
+   "name": "Anse La Raye Bus stop"
+  },
+  {
+   "id": "node/4003222889",
+   "lat": 14.0111719,
+   "lng": -60.9887888,
+   "name": "Soufriere Bus Stop"
+  },
+  {
+   "id": "node/4003272231",
+   "lat": 14.0076395,
+   "lng": -60.9880133,
+   "name": "Forrestiere Bus Stop"
+  },
+  {
+   "id": "node/4005737929",
+   "lat": 13.7726393,
+   "lng": -60.9514893,
+   "name": "Tet Morne"
+  },
+  {
+   "id": "node/4006031492",
+   "lat": 13.7752987,
+   "lng": -61.034491,
+   "name": "Caffeire bustop"
+  },
+  {
+   "id": "node/4006699690",
+   "lat": 13.7709562,
+   "lng": -60.9436189,
+   "name": ""
+  },
+  {
+   "id": "node/4006720140",
+   "lat": 13.7356392,
+   "lng": -60.940535,
+   "name": ""
+  },
+  {
+   "id": "node/4006764601",
+   "lat": 13.8421257,
+   "lng": -60.9070796,
+   "name": "Malgretoute Bus stop"
+  },
+  {
+   "id": "node/4007498993",
+   "lat": 13.7315069,
+   "lng": -60.9527785,
+   "name": "Vieux Fort to Laborie/Choisuel"
+  },
+  {
+   "id": "node/4007629211",
+   "lat": 13.9956783,
+   "lng": -60.9929024,
+   "name": "Morne Fortune Bus Shelter"
+  },
+  {
+   "id": "node/4011812297",
+   "lat": 13.7870033,
+   "lng": -61.0566315,
+   "name": ""
+  },
+  {
+   "id": "node/4011846446",
+   "lat": 13.7750031,
+   "lng": -61.03178,
+   "name": "De Breuil Bus Stop"
+  },
+  {
+   "id": "node/4013454566",
+   "lat": 13.7796539,
+   "lng": -61.0521054,
+   "name": "Le Riche Bus Stop"
+  },
+  {
+   "id": "node/4013713836",
+   "lat": 13.807563,
+   "lng": -61.0369728,
+   "name": "Morne Jacques Bus Stop"
+  },
+  {
+   "id": "node/4014177089",
+   "lat": 13.7884162,
+   "lng": -61.0635163,
+   "name": "La Pointe/Delcer Bus Stop"
+  },
+  {
+   "id": "node/4017268735",
+   "lat": 13.7294876,
+   "lng": -60.9515726,
+   "name": "Castries Bus Stop"
+  },
+  {
+   "id": "node/4017335618",
+   "lat": 13.7300849,
+   "lng": -60.9527974,
+   "name": "Desruisseaux Bus Stop"
+  },
+  {
+   "id": "node/4017335619",
+   "lat": 13.7300927,
+   "lng": -60.9523752,
+   "name": "Micoud Bus Stop"
+  },
+  {
+   "id": "node/4017335620",
+   "lat": 13.7296781,
+   "lng": -60.9518904,
+   "name": "Pierrot & Morne Cayenne Buses"
+  },
+  {
+   "id": "node/4017339350",
+   "lat": 13.7317487,
+   "lng": -60.952968,
+   "name": "Busses to Augier, La Ressource, Grace, Laborie, Saltibus, Choiseul and Soufriere"
+  },
+  {
+   "id": "node/4019760589",
+   "lat": 13.8192526,
+   "lng": -61.0444213,
+   "name": "Etangs Bus Stop"
+  },
+  {
+   "id": "node/4027980205",
+   "lat": 14.0082387,
+   "lng": -60.9879495,
+   "name": "Entrepot Bus Stop"
+  },
+  {
+   "id": "node/4028066435",
+   "lat": 13.8225082,
+   "lng": -60.9041827,
+   "name": ""
+  },
+  {
+   "id": "node/4028621876",
+   "lat": 14.0101022,
+   "lng": -60.9884948,
+   "name": "Castries to the Morne - Route 5F"
+  },
+  {
+   "id": "node/4028715791",
+   "lat": 13.7366817,
+   "lng": -60.9697709,
+   "name": "Vieux Fort Highway Bus Stop"
+  },
+  {
+   "id": "node/4029860979",
+   "lat": 14.0214171,
+   "lng": -60.9299872,
+   "name": "La Guerre Bus Shelter"
+  },
+  {
+   "id": "node/4030129405",
+   "lat": 14.0184867,
+   "lng": -60.9391239,
+   "name": "Paix Bouche Bus Stop"
+  },
+  {
+   "id": "node/4030751737",
+   "lat": 14.0539989,
+   "lng": -60.9642882,
+   "name": "Bus Stop"
+  },
+  {
+   "id": "node/4030779051",
+   "lat": 14.0574334,
+   "lng": -60.9588916,
+   "name": ""
+  },
+  {
+   "id": "node/4030781673",
+   "lat": 14.0569298,
+   "lng": -60.9588958,
+   "name": ""
+  },
+  {
+   "id": "node/4030782411",
+   "lat": 14.0604074,
+   "lng": -60.9566385,
+   "name": ""
+  },
+  {
+   "id": "node/4030783257",
+   "lat": 14.0602122,
+   "lng": -60.9569765,
+   "name": ""
+  },
+  {
+   "id": "node/4030796241",
+   "lat": 14.0678868,
+   "lng": -60.9553444,
+   "name": "Bus Stop"
+  },
+  {
+   "id": "node/4030804263",
+   "lat": 14.0733823,
+   "lng": -60.9473645,
+   "name": ""
+  },
+  {
+   "id": "node/4030805792",
+   "lat": 14.083904,
+   "lng": -60.9461471,
+   "name": ""
+  },
+  {
+   "id": "node/4030807245",
+   "lat": 14.0806637,
+   "lng": -60.9471904,
+   "name": ""
+  },
+  {
+   "id": "node/4030807590",
+   "lat": 14.0805649,
+   "lng": -60.9473422,
+   "name": ""
+  },
+  {
+   "id": "node/4030820628",
+   "lat": 13.9626396,
+   "lng": -61.0153856,
+   "name": ""
+  },
+  {
+   "id": "node/4031138374",
+   "lat": 13.836431,
+   "lng": -61.0269694,
+   "name": ""
+  },
+  {
+   "id": "node/4031288003",
+   "lat": 13.7566564,
+   "lng": -61.0215161,
+   "name": ""
+  },
+  {
+   "id": "node/4031328744",
+   "lat": 14.0087607,
+   "lng": -60.9921726,
+   "name": "Millet/Varnard Bus Stand"
+  },
+  {
+   "id": "node/4031338790",
+   "lat": 14.0095026,
+   "lng": -60.9921287,
+   "name": "Dennery Bus Stand"
+  },
+  {
+   "id": "node/4031384578",
+   "lat": 14.011188,
+   "lng": -60.9884528,
+   "name": "Bexon/ Marc Bus Stand"
+  },
+  {
+   "id": "node/4031438678",
+   "lat": 13.8601976,
+   "lng": -60.9044085,
+   "name": "Bus Stop"
+  },
+  {
+   "id": "node/4031446347",
+   "lat": 13.8505517,
+   "lng": -60.9102503,
+   "name": "Patience Bus Stop"
+  },
+  {
+   "id": "node/4031453280",
+   "lat": 13.7959258,
+   "lng": -60.9069101,
+   "name": ""
+  },
+  {
+   "id": "node/4033382919",
+   "lat": 13.7456441,
+   "lng": -60.9829505,
+   "name": "Laborie/Augier"
+  },
+  {
+   "id": "node/4033386698",
+   "lat": 13.740897,
+   "lng": -60.9763316,
+   "name": "Black Bay Bus Stop"
+  },
+  {
+   "id": "node/4050331232",
+   "lat": 14.0251993,
+   "lng": -60.9792474,
+   "name": ""
+  },
+  {
+   "id": "node/4050337294",
+   "lat": 14.0251283,
+   "lng": -60.9795458,
+   "name": ""
+  },
+  {
+   "id": "node/4050649709",
+   "lat": 14.0109098,
+   "lng": -60.9868577,
+   "name": "Carellie Bus Stop"
+  },
+  {
+   "id": "node/4059001704",
+   "lat": 13.9420681,
+   "lng": -60.9276914,
+   "name": "Grand Ravine Bus stop"
+  },
+  {
+   "id": "node/4255596800",
+   "lat": 13.7502036,
+   "lng": -60.9706996,
+   "name": ""
+  },
+  {
+   "id": "node/4255596801",
+   "lat": 13.756117,
+   "lng": -60.9722069,
+   "name": ""
+  },
+  {
+   "id": "node/4255596802",
+   "lat": 13.7590102,
+   "lng": -60.9739883,
+   "name": ""
+  },
+  {
+   "id": "node/5208402341",
+   "lat": 13.7824557,
+   "lng": -60.9535026,
+   "name": "Morne Cayenne Bus Stop"
+  },
+  {
+   "id": "node/5208444496",
+   "lat": 13.7760522,
+   "lng": -60.9534415,
+   "name": "Zabo Bus Stop"
+  },
+  {
+   "id": "node/5208892802",
+   "lat": 13.7727,
+   "lng": -60.9514874,
+   "name": "Fond Sabot bus stop"
+  },
+  {
+   "id": "node/5209188023",
+   "lat": 13.7786048,
+   "lng": -60.9425189,
+   "name": ""
+  },
+  {
+   "id": "node/5209188024",
+   "lat": 13.7706802,
+   "lng": -60.9442771,
+   "name": "Garage"
+  },
+  {
+   "id": "node/5216258528",
+   "lat": 14.002295,
+   "lng": -60.9914563,
+   "name": "Pavee Bus Stop"
+  },
+  {
+   "id": "node/5216395339",
+   "lat": 13.9343861,
+   "lng": -60.9224173,
+   "name": "Richfond bus stop"
+  },
+  {
+   "id": "node/5216519175",
+   "lat": 13.9442055,
+   "lng": -61.0428253,
+   "name": ""
+  },
+  {
+   "id": "node/5216600341",
+   "lat": 13.7601049,
+   "lng": -60.9434471,
+   "name": "Aupicon Bus Stop"
+  },
+  {
+   "id": "node/5218132795",
+   "lat": 13.7802004,
+   "lng": -60.9688119,
+   "name": "Grace bus stop"
+  },
+  {
+   "id": "node/5218150670",
+   "lat": 13.9368935,
+   "lng": -60.9191207,
+   "name": "Grand ravine gap"
+  },
+  {
+   "id": "node/5220161036",
+   "lat": 13.7538979,
+   "lng": -60.9636739,
+   "name": "Luger's place"
+  },
+  {
+   "id": "node/5221948312",
+   "lat": 13.8543786,
+   "lng": -61.058298,
+   "name": "3F Castries-Soufriere Bus Stop"
+  },
+  {
+   "id": "node/5222052877",
+   "lat": 13.9418586,
+   "lng": -60.9141858,
+   "name": "la Ressource Busstop"
+  },
+  {
+   "id": "node/5222054921",
+   "lat": 13.9417395,
+   "lng": -60.9140049,
+   "name": "larisus"
+  },
+  {
+   "id": "node/5222054985",
+   "lat": 14.0095084,
+   "lng": -60.969337,
+   "name": "Agard Bus Stop"
+  },
+  {
+   "id": "node/5226475959",
+   "lat": 14.0118114,
+   "lng": -60.9787206,
+   "name": "Morne Dou Don Bus Stop"
+  },
+  {
+   "id": "node/5226648004",
+   "lat": 13.8542995,
+   "lng": -61.058463,
+   "name": "4F Vieux Fort Bus Stop"
+  },
+  {
+   "id": "node/5226673726",
+   "lat": 13.749432,
+   "lng": -60.9647326,
+   "name": ""
+  },
+  {
+   "id": "node/5230557890",
+   "lat": 13.7453348,
+   "lng": -60.9705105,
+   "name": ""
+  },
+  {
+   "id": "node/5231254567",
+   "lat": 14.0077345,
+   "lng": -60.987165,
+   "name": "Sunbuilt/Cedars/Cacao busstop"
+  },
+  {
+   "id": "node/5232696448",
+   "lat": 13.7609161,
+   "lng": -60.9762549,
+   "name": "bus shelter"
+  },
+  {
+   "id": "node/5282369921",
+   "lat": 14.0093283,
+   "lng": -60.9917604,
+   "name": "Bus Stop After 6pm"
+  },
+  {
+   "id": "node/5455645936",
+   "lat": 13.8546251,
+   "lng": -61.0577548,
+   "name": "4J Fond St. Jacques"
+  },
+  {
+   "id": "node/5476599160",
+   "lat": 13.8548739,
+   "lng": -61.0598213,
+   "name": "Water taxi stand"
+  },
+  {
+   "id": "node/6881302779",
+   "lat": 14.0025511,
+   "lng": -61.0117252,
+   "name": ""
+  },
+  {
+   "id": "node/6881304613",
+   "lat": 14.0025376,
+   "lng": -61.0117464,
+   "name": ""
+  },
+  {
+   "id": "node/6881304840",
+   "lat": 14.0489108,
+   "lng": -60.9685814,
+   "name": "Corinth"
+  },
+  {
+   "id": "node/6881326430",
+   "lat": 14.0451367,
+   "lng": -60.9696516,
+   "name": ""
+  },
+  {
+   "id": "node/7126427684",
+   "lat": 13.8558002,
+   "lng": -61.0597982,
+   "name": "Soufrière Bus Station"
+  },
+  {
+   "id": "node/9162410667",
+   "lat": 14.1039904,
+   "lng": -60.9417101,
+   "name": ""
+  },
+  {
+   "id": "node/9162410668",
+   "lat": 14.0911713,
+   "lng": -60.9484648,
+   "name": ""
+  },
+  {
+   "id": "node/9559240549",
+   "lat": 13.9041383,
+   "lng": -61.0668661,
+   "name": ""
+  },
+  {
+   "id": "node/9879355781",
+   "lat": 13.931549,
+   "lng": -60.9735606,
+   "name": "Ravine Poisson Bus Stop"
+  },
+  {
+   "id": "node/9882250988",
+   "lat": 14.0110986,
+   "lng": -60.9881553,
+   "name": ""
+  },
+  {
+   "id": "way/1077485434",
+   "lat": 13.9315377,
+   "lng": -60.9735626,
+   "name": ""
+  },
+  {
+   "id": "way/1484131945",
+   "lat": 13.8364216,
+   "lng": -61.0269971,
+   "name": "Bus Stop"
+  },
+  {
+   "id": "way/1518353119",
+   "lat": 13.8000709,
+   "lng": -61.0583437,
+   "name": ""
+  },
+  {
+   "id": "way/392775201",
+   "lat": 14.0125775,
+   "lng": -60.9876619,
+   "name": "Gros Islet Bus Terminal (1A)"
+  },
+  {
+   "id": "way/392775209",
+   "lat": 14.0111181,
+   "lng": -60.9881964,
+   "name": "Grand Rivier Bus Stand"
+  },
+  {
+   "id": "way/400200143",
+   "lat": 13.7521577,
+   "lng": -60.9895611,
+   "name": "La Croix Bus Stop"
+  },
+  {
+   "id": "way/400280020",
+   "lat": 13.817721,
+   "lng": -60.9010045,
+   "name": ""
+  },
+  {
+   "id": "way/400616641",
+   "lat": 13.9536438,
+   "lng": -61.0170238,
+   "name": ""
+  },
+  {
+   "id": "way/403506725",
+   "lat": 14.0095005,
+   "lng": -60.9925379,
+   "name": ""
+  },
+  {
+   "id": "way/539481211",
+   "lat": 13.9536645,
+   "lng": -61.022436,
+   "name": ""
+  }
+ ]
+}

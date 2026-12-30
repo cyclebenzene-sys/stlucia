@@ -94,6 +94,9 @@ const fixture = {
     { id: 'a:z', label: 'Z', stop: null, atoms: ['z'], routes: ['R1'], line: {} },
     { id: 'a:w', label: 'W', stop: null, atoms: ['w'], routes: ['R1'], line: {} },
     { id: 'a:v', label: 'V', stop: null, atoms: ['v'], routes: ['R1'], line: {} },
+    { id: 'o:1', label: 'Bus stop near Q', stop: null, atoms: [], routes: ['R1'], line: {}, fareAs: { R1: 'a:q' } },
+    { id: 'o:2', label: 'Bus stop near Q 2', stop: null, atoms: [], routes: ['R1'], line: {}, fareAs: { R1: 'a:q' } },
+    { id: 'o:3', label: 'Bus stop near W', stop: null, atoms: [], routes: ['R1'], line: {}, fareAs: { R1: ['a:w', 'a:p'] } },
   ],
   fares: {
     R1: [[['castries'], ['p'], F(2.5)], [['p'], ['q'], F(3)], [['castries'], ['z'], F(2)], [['p'], ['w'], F(2)],
@@ -223,4 +226,28 @@ test('routesNearPixel: finds every line within the tolerance, nearest first', ()
 
 test('routesNearPixel: nothing near gives an empty list', () => {
   assert.deepEqual(RQ.routesNearPixel({ A: [[0, 0], [10, 0]] }, [5, 50], 12), []);
+});
+
+// OpenStreetMap bus stops are not in the fare table: they borrow the fare of
+// the nearest listed place on the same route, always as an estimate.
+test('fareOnRoute: a bus stop uses its nearest listed place, as an estimate', () => {
+  assert.deepEqual(RQ.fareOnRoute(fixture, 'R1', byId(fixture, 'o:1'), byId(fixture, 'a:p'), 'adult'), { amount: 3, official: false });
+});
+test('fareOnRoute: two bus stops near the same place cost the cheapest fare on the route', () => {
+  assert.deepEqual(RQ.fareOnRoute(fixture, 'R1', byId(fixture, 'o:1'), byId(fixture, 'o:2'), 'adult'), { amount: 2, official: false });
+});
+test('real data: every bus stop has a fare from Castries on at least one route', () => {
+  const stops = places.places.filter((p) => p.id.startsWith('o:'));
+  assert.ok(stops.length > 50, 'only ' + stops.length + ' bus stops');
+  const priced = stops.filter((p) => RQ.planTrip(places, 's0', p.id, 'adult').total);
+  assert.ok(priced.length / stops.length > 0.8, priced.length + ' of ' + stops.length + ' priced');
+});
+
+test('fareOnRoute: a bus stop tries its next nearest place when the nearest has no fare', () => {
+  // W has no fare from Castries on R1, P has EC$2.50
+  assert.deepEqual(RQ.fareOnRoute(fixture, 'R1', byId(fixture, 's0'), byId(fixture, 'o:3'), 'adult'), { amount: 2.5, official: false });
+});
+test('real data: Union bus stop to Castries has a fare on 1B', () => {
+  const union = places.places.find((p) => p.label === 'Union bus stop');
+  assert.ok(RQ.planTrip(places, union.id, 's0', 'adult').total);
 });

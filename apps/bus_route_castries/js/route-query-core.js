@@ -175,9 +175,43 @@
     return tableFare(rows, ['castries'], place.atoms, t);
   }
 
+  // Cheapest fare listed for a route (route 1A: the shortest zone trip).
+  function cheapestOnRoute(db, route, t) {
+    if (route === '1A') return FROM_CASTRIES[1][t];
+    var rows = db.fares[route], best = null;
+    (rows || []).forEach(function (r) { if (best === null || r[2][t] < best) best = r[2][t]; });
+    return best;
+  }
+
+  function lenders(db, p, route) {
+    var ids = p.fareAs && p.fareAs[route];
+    if (!ids) return [p];
+    return (Array.isArray(ids) ? ids : [ids]).map(function (id) { return placeById(db, id); })
+      .filter(function (x) { return x; });
+  }
+
   function fareOnRoute(db, route, a, b, ticket) {
     var t = TICKETS.indexOf(ticket);
     if (t < 0) t = 0;
+    // A bus stop from OpenStreetMap is not in the fare table: it takes the
+    // fare of the nearest listed place on this route that has one (fareAs
+    // lists them nearest first), always as an estimate.
+    var subsA = lenders(db, a, route), subsB = lenders(db, b, route);
+    if (subsA[0] !== a || subsB[0] !== b) {
+      for (var i = 0; i < subsA.length; i++) {
+        for (var j = 0; j < subsB.length; j++) {
+          var pa = subsA[i], pb = subsB[j], f;
+          if (pa.id === pb.id) {
+            var low = cheapestOnRoute(db, route, t);
+            f = low === null ? null : { amount: low };
+          } else {
+            f = fareOnRoute(db, route, pa, pb, ticket);
+          }
+          if (f) return { amount: f.amount, official: false };
+        }
+      }
+      return null;
+    }
     if (route === '1A' && a.stop !== null && a.stop !== undefined && b.stop !== null && b.stop !== undefined) {
       return fare(a.stop, b.stop, ticket);
     }

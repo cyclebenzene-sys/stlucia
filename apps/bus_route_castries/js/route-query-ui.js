@@ -77,13 +77,13 @@
     sel.appendChild(option(CASTRIES, DB.places[0].label));
     ROUTE_NAMES.forEach(function (r) {
       var list = DB.places.filter(function (p) {
-        return p.id !== CASTRIES && p.routes.indexOf(r) >= 0 && (r === '1A' ? p.stop !== null : p.stop === null);
+        return p.id !== CASTRIES && p.routes.indexOf(r) >= 0 && (r === '1A' ? p.stop !== null || p.osm : p.stop === null);
       });
       if (!list.length) return;
       list.sort(function (a, b) { return a.line[r] - b.line[r]; });
       var group = document.createElement('optgroup');
       group.label = DB.routes[r].label;
-      list.forEach(function (p) { group.appendChild(option(p.id, p.label)); });
+      list.forEach(function (p) { group.appendChild(option(p.id, (p.osm ? '🚏 ' : '') + p.label)); });
       sel.appendChild(group);
     });
     if (keep && (keep !== HOME || withHome) && (keep === HOME || place(keep))) sel.value = keep;
@@ -265,6 +265,7 @@
   function popupHtml(p) {
     return '<div class="rq-stop"><b>' + p.label + '</b>' +
       (p.approx ? '<p class="rq-small">Approximate location</p>' : '') +
+      (p.osm ? '<p class="rq-small">🚏 Bus stop (OpenStreetMap) · fare is an estimate</p>' : '') +
       '<p>Routes here: ' + p.routes.map(routeTag).join(' ') + '</p>' +
       '<button type="button" class="rq-btn" data-rq="from" data-id="' + p.id + '">From here</button> ' +
       '<button type="button" class="rq-btn" data-rq="to" data-id="' + p.id + '">To here</button></div>';
@@ -282,10 +283,20 @@
   var placeLayer = L.layerGroup().addTo(map);
   DB.places.forEach(function (p) {
     if (p.stop !== null) return;
-    L.circleMarker([p.lat, p.lng], { radius: 6, color: '#111827', weight: 2, fillColor: '#ffffff', fillOpacity: 1, bubblingMouseEvents: false })
-      .bindPopup(popupHtml(p), { maxWidth: 260 })
+    var look = p.osm
+      ? { radius: 5, color: '#ffffff', weight: 2, fillColor: '#1565c0', fillOpacity: 1 }   // bus stop: blue, like the map's bus icons
+      : { radius: 6, color: '#111827', weight: 2, fillColor: '#ffffff', fillOpacity: 1 };  // fare-table place
+    look.bubblingMouseEvents = false;
+    L.circleMarker([p.lat, p.lng], look).bindPopup(popupHtml(p), { maxWidth: 260 }).addTo(placeLayer);
+  });
+  // Bus stops no route on this map passes (e.g. route 2I, which has no line here).
+  (DB.otherStops || []).forEach(function (s) {
+    L.circleMarker([s.lat, s.lng], { radius: 4, color: '#ffffff', weight: 1.5, fillColor: '#78909c', fillOpacity: 1, bubblingMouseEvents: false })
+      .bindPopup('<div class="rq-stop"><b>' + s.label + '</b><p class="rq-small">🚏 Bus stop (OpenStreetMap)</p>' +
+        '<p>No route on this map passes here.</p></div>', { maxWidth: 240 })
       .addTo(placeLayer);
   });
+  map.attributionControl.addAttribution('Bus stops © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
 
   // ---------- route taps ----------
   // The route lines are 3 px wide and often run on top of each other, so a

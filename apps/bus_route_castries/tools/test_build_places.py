@@ -111,6 +111,47 @@ class BuildTests(unittest.TestCase):
                 d = bp.metres(castries["lat"], castries["lng"], p["lat"], p["lng"])
                 self.assertGreater(d, 800, p["label"])
 
+    def osm_stops(self):
+        return [p for p in self.db["places"] if p["id"].startswith("o:")]
+
+    def test_osm_bus_stops_are_on_routes(self):
+        stops = self.osm_stops()
+        self.assertGreater(len(stops), 50)
+        ids = {p["id"] for p in self.db["places"]}
+        for p in stops:
+            self.assertTrue(p["routes"], p["label"])
+            for r in p["routes"]:
+                if self.db["routes"][r]["hasFares"]:
+                    self.assertTrue(p["fareAs"][r], "%s on %s" % (p["label"], r))
+                    for i in p["fareAs"][r]:
+                        self.assertIn(i, ids, "%s on %s" % (p["label"], r))
+
+    def test_bus_stops_on_routes_without_fares_are_kept(self):
+        five = [p for p in self.osm_stops() if all(r.startswith("5") for r in p["routes"])]
+        self.assertGreater(len(five), 0)
+
+    def test_bus_stops_off_the_mapped_routes_are_shown_only(self):
+        extra = self.db["otherStops"]
+        self.assertGreater(len(extra), 30)
+        for s in extra:
+            self.assertEqual(set(s), {"lat", "lng", "label"})
+
+    def test_osm_bus_stops_do_not_double_route_1a_stops(self):
+        stops1a = [p for p in self.db["places"] if p["stop"] is not None]
+        for p in self.osm_stops():
+            for s in stops1a:
+                self.assertGreater(bp.metres(p["lat"], p["lng"], s["lat"], s["lng"]), 25, p["label"])
+
+    def test_unnamed_bus_stops_get_a_helpful_name(self):
+        for p in self.osm_stops():
+            self.assertNotRegex(p["label"].lower(), r"^(bus stop|1a|route [0-9a-z/, ]{1,12})$", p["label"])
+
+    def test_castries_stands_are_left_to_castries(self):
+        # Central Castries is one choice, "Castries"; each route's stand is a van icon.
+        castries = self.db["places"][0]
+        for p in self.osm_stops():
+            self.assertGreater(bp.metres(castries["lat"], castries["lng"], p["lat"], p["lng"]), 800, p["label"])
+
     def test_every_route_has_terminal(self):
         for name, r in self.db["routes"].items():
             self.assertIsNotNone(r["terminal"], name)

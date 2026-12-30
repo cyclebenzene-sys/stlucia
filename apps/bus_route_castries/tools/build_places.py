@@ -8,6 +8,10 @@ tools/geocode-cache.json so the site never calls an outside service.
 Usage (from apps/bus_route_castries):
     python -I tools/build_places.py            # fetch missing geocodes, write data
     python -I tools/build_places.py --offline  # use the cache only
+    python -I tools/build_places.py --refresh-stops  # download bus stops again
+
+Bus stops come from OpenStreetMap (c) OpenStreetMap contributors, ODbL, saved
+in tools/osm-bus-stops.json.
 """
 import json
 import math
@@ -25,6 +29,9 @@ sys.path.insert(0, HERE)
 from fare_tables import FARE_TABLES  # noqa: E402
 
 CACHE_FILE = os.path.join(HERE, "geocode-cache.json")
+OSM_STOPS_FILE = os.path.join(HERE, "osm-bus-stops.json")
+OSM_STOP_ROUTE_M = 50   # an OpenStreetMap bus stop this close to a line serves it
+OSM_SAME_STOP_M = 25    # closer than this to a kept stop: the same stop
 OUT_FILE = os.path.join(APP, "data", "route_places.js")
 MAX_OFF_ROUTE_M = 1500
 STOP_ROUTE_M = 40
@@ -175,6 +182,87 @@ def geocode(label, route, line, cache, used, offline, castries):
     return None, False
 
 
+# ---------- OpenStreetMap bus stops ----------
+OVERPASS = "https://overpass-api.de/api/interpreter"
+OVERPASS_QUERY = (
+    '[out:json][timeout:90];area["ISO3166-1"="LC"]->.a;('
+    'node["highway"="bus_stop"](area.a);node["public_transport"="platform"](area.a);'
+    'node["amenity"="bus_station"](area.a);way["amenity"="bus_station"](area.a););out center tags;')
+
+
+def fetch_osm_stops():
+    """Download Saint Lucia's bus stops from OpenStreetMap into OSM_STOPS_FILE."""
+    data = urllib.parse.urlencode({"data": OVERPASS_QUERY}).encode()
+    req = urllib.request.Request(OVERPASS, data=data, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        found = json.load(r)["elements"]
+    stops = []
+    for e in found:
+        lat = e.get("lat", e.get("center", {}).get("lat"))
+        lng = e.get("lon", e.get("center", {}).get("lon"))
+        if lat is not None:
+            stops.append({"id": "%s/%d" % (e["type"], e["id"]), "lat": lat, "lng": lng,
+                          "name": e.get("tags", {}).get("name", "")})
+    stops.sort(key=lambda x: x["id"])
+    with open(OSM_STOPS_FILE, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"source": "OpenStreetMap contributors, ODbL", "stops": stops},
+                  f, ensure_ascii=False, indent=1)
+
+
+NOT_A_NAME = r"\b(bus|stops?|shelters?|routes?|stand|station|north|south|bound|[0-9][a-z])\b"
+
+
+def stop_name(name):
+    """The OSM name if it says where the stop is, else "" ("Bus Stop", "1A",
+    "Route 1A/1E/1D" say nothing)."""
+    rest = re.sub(NOT_A_NAME, " ", name, flags=re.I)
+    return name.strip() if len(re.sub(r"[^A-Za-z]", "", rest)) >= 3 else ""
+
+
+def add_osm_stops(places, route_names, lines, fares, report):
+    data = json.loads(read_text(OSM_STOPS_FILE))
+    stops1a = [p for p in places if p["stop"] is not None]
+    # Places that can lend a fare on each route: 1A stops on 1A, and places
+    # named in that route's fare rows elsewhere.
+    lenders = {}
+    for r in route_names:
+        atoms = {a for row in fares.get(r, []) for side in row[:2] for a in side}
+        lenders[r] = [p for p in places if r in p["routes"]
+                      and (p["stop"] is not None if r == "1A" else bool(atoms & set(p["atoms"])))]
+    kept, other = [], []
+    for s in data["stops"]:
+        lat, lng = s["lat"], s["lng"]
+        on = [r for r in route_names if distance_to_line(lat, lng, lines[r]) <= OSM_STOP_ROUTE_M]
+        if not on:
+            # No route on this map passes: shown on the map only.
+            other.append({"lat": lat, "lng": lng, "label": stop_name(s["name"]) or "Bus stop"})
+            continue
+        if any(metres(lat, lng, p["lat"], p["lng"]) <= OSM_SAME_STOP_M for p in stops1a + kept):
+            continue
+        # Central Castries is one choice ("Castries"); every route passes its
+        # stands, and each route's own stand is already a van icon on the map.
+        if metres(lat, lng, places[0]["lat"], places[0]["lng"]) <= CASTRIES_AVOID_M:
+            continue
+        fare_as = {}
+        for r in on:
+            if lenders[r]:
+                i = nearest_vertex(lat, lng, lines[r])
+                ranked = sorted(lenders[r], key=lambda p: abs(nearest_vertex(p["lat"], p["lng"], lines[r]) - i))
+                fare_as[r] = [p["id"] for p in ranked[:3]]  # nearest first; the next is tried if one has no fare
+        name = stop_name(s["name"])
+        if not name:
+            near = min((p for p in places if not p["id"].startswith("o:")),
+                       key=lambda p: metres(lat, lng, p["lat"], p["lng"]))
+            name = "Bus stop near " + near["label"]
+        place = {"id": "o:" + s["id"], "label": name, "lat": lat, "lng": lng, "stop": None,
+                 "atoms": [], "routes": on, "line": {}, "fareAs": fare_as, "osm": True}
+        kept.append(place)
+    places.extend(kept)
+    report.append("OSM STOPS  %d on the routes, %d off them (map only), of %d"
+                  % (len(kept), len(other), len(data["stops"])))
+    return other
+
+
 # ---------- build ----------
 def build(offline=False, report=None):
     report = report if report is not None else []
@@ -294,6 +382,8 @@ def build(offline=False, report=None):
         places.append(place)
         by_key.setdefault(key, place)
 
+    other_stops = add_osm_stops(places, route_names, lines, fares, report)
+
     for p in places:
         for r in p["routes"]:
             p["line"][r] = nearest_vertex(p["lat"], p["lng"], lines[r])
@@ -303,11 +393,14 @@ def build(offline=False, report=None):
         with open(CACHE_FILE, "w", encoding="utf-8") as f:
             json.dump(used, f, ensure_ascii=False, indent=1, sort_keys=True)
 
-    return {"routes": routes, "places": places, "fares": fares}
+    return {"routes": routes, "places": places, "fares": fares, "otherStops": other_stops}
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     offline = "--offline" in sys.argv
+    if "--refresh-stops" in sys.argv or not os.path.exists(OSM_STOPS_FILE):
+        fetch_osm_stops()
     report = []
     db = build(offline=offline, report=report)
     body = json.dumps(db, ensure_ascii=False, separators=(",", ":"))
