@@ -91,6 +91,26 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(len(p), 1, name)
             self.assertIn(route, p[0]["routes"])
 
+    def test_far_fare_places_are_not_in_castries(self):
+        # A village that costs EC$2.50 or more from Castries cannot be in town.
+        castries = self.db["places"][0]
+        for p in self.db["places"]:
+            if p["stop"] is not None:
+                continue
+            for r in p["routes"]:
+                for o, d, amounts in self.db["fares"].get(r, []):
+                    if (("castries" in o and set(p["atoms"]) & set(d)) or
+                            ("castries" in d and set(p["atoms"]) & set(o))) and amounts[0] >= 2.5:
+                        dist = bp.metres(castries["lat"], castries["lng"], p["lat"], p["lng"])
+                        self.assertGreater(dist, 2000, "%s (%s)" % (p["label"], r))
+
+    def test_no_looked_up_place_in_central_castries(self):
+        castries = self.db["places"][0]
+        for p in self.db["places"]:
+            if p["id"].startswith("a:"):
+                d = bp.metres(castries["lat"], castries["lng"], p["lat"], p["lng"])
+                self.assertGreater(d, 800, p["label"])
+
     def test_every_route_has_terminal(self):
         for name, r in self.db["routes"].items():
             self.assertIsNotNone(r["terminal"], name)

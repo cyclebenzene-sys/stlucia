@@ -29,6 +29,7 @@ OUT_FILE = os.path.join(APP, "data", "route_places.js")
 MAX_OFF_ROUTE_M = 1500
 STOP_ROUTE_M = 40
 SAME_PLACE_M = 3000
+CASTRIES_AVOID_M = 800
 USER_AGENT = "saint-lucia-bus-map-build/0.1"
 
 ALIASES = {
@@ -134,16 +135,24 @@ def bbox(line, pad=0.015):
     return "%.4f,%.4f,%.4f,%.4f" % (min(lngs) - pad, max(lats) + pad, max(lngs) + pad, min(lats) - pad)
 
 
-def geocode(label, route, line, cache, used, offline):
+def geocode(label, route, line, cache, used, offline, castries):
     """Search near the route only. Falls back to the name without a generic
     last word ("Riviere Mitan Junction" -> "Riviere Mitan"). Returns
-    ([lat, lng], approximate) or (None, False)."""
+    ([lat, lng], approximate) or (None, False).
+
+    Every search result is cached as [lat, lng, class]; the choice is made here:
+    - never within CASTRIES_AVOID_M of the Castries stand: every line passes
+      through town, where many shops, statues and streets share village names
+      (e.g. "Marquis" matched the Marquis de Castries statue);
+    - among results near the line, a real place (village, hamlet...) first;
+    - then the result nearest the line (a town name also matches its whole
+      district, whose centre can be kilometres away)."""
     tries = [label]
     short = re.sub(GENERIC_WORDS, "", label, flags=re.I)
     if short != label:
         tries.append(short)
     for i, q in enumerate(tries):
-        key = "%s @ %s ~near" % (q, route)
+        key = "%s @ %s ~all" % (q, route)
         if key not in cache:
             if offline:
                 continue
@@ -154,13 +163,15 @@ def geocode(label, route, line, cache, used, offline):
             with urllib.request.urlopen(req, timeout=30) as r:
                 found = json.load(r)
             time.sleep(1.1)
-            # A town name also matches its whole district, whose centre can be
-            # kilometres away, so keep the result nearest the route line.
-            pts = [[float(x["lat"]), float(x["lon"])] for x in found]
-            cache[key] = min(pts, key=lambda c: distance_to_line(c[0], c[1], line)) if pts else None
+            cache[key] = [[float(x["lat"]), float(x["lon"]), x.get("class", "")] for x in found]
         used[key] = cache[key]
-        if cache[key]:
-            return cache[key], i > 0
+        cands = [c for c in cache[key] if metres(castries[0], castries[1], c[0], c[1]) > CASTRIES_AVOID_M]
+        if not cands:
+            continue
+        near = [c for c in cands if distance_to_line(c[0], c[1], line) <= MAX_OFF_ROUTE_M]
+        pool = [c for c in near if c[2] == "place"] or near or cands
+        pick = min(pool, key=lambda c: distance_to_line(c[0], c[1], line))
+        return pick[:2], i > 0
     return None, False
 
 
@@ -203,6 +214,8 @@ def build(offline=False, report=None):
         places.append(place)
         by_key[normalize(label)] = place
 
+    castries_at = (places[0]["lat"], places[0]["lng"])
+
     # fare-table place names
     fares = {}
     atoms = {}  # key -> {"label", "routes": set}
@@ -235,7 +248,7 @@ def build(offline=False, report=None):
         # results more than SAME_PLACE_M apart become separate places.
         groups = []  # [{"pos", "approx", "routes"}]
         for r in info["routes"]:
-            found, rough = geocode(info["label"], r, lines[r], cache, used, offline)
+            found, rough = geocode(info["label"], r, lines[r], cache, used, offline, castries_at)
             if found is None:
                 report.append("NOT FOUND  %-32s near %s" % (info["label"], r))
                 continue
