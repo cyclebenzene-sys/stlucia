@@ -251,3 +251,17 @@ test('real data: Union bus stop to Castries has a fare on 1B', () => {
   const union = places.places.find((p) => p.label === 'Union bus stop');
   assert.ok(RQ.planTrip(places, union.id, 's0', 'adult').total);
 });
+
+// Route colours (scheme B: one colour family per direction).
+test('every mapped route has its own colour', () => {
+  const names = Object.keys(places.routes);
+  const colours = names.map((r) => RQ.routeColour(r));
+  colours.forEach((c, i) => assert.match(c, /^#[0-9a-f]{6}$/, names[i]));
+  assert.equal(new Set(colours).size, names.length);
+});
+test('route chip text is readable on its route colour', () => {
+  Object.keys(places.routes).forEach((r) => {
+    const bg = RQ.routeColour(r), fg = RQ.chipText(bg);
+    assert.ok(RQ.contrast(bg, fg) >= 4.5, r + ' ' + bg + ' on ' + fg + ': ' + RQ.contrast(bg, fg).toFixed(2));
+  });
+});

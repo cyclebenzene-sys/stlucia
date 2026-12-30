@@ -24,7 +24,10 @@
   function distanceText(m) {
     return m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 10) * 10 + ' m';
   }
-  function routeTag(r) { return '<span class="rq-route">' + r + '</span>'; }
+  function routeTag(r) {
+    var bg = RQ.routeColour(r);
+    return '<span class="rq-route" style="background:' + bg + ';color:' + RQ.chipText(bg) + '">' + r + '</span>';
+  }
   function nearestPlace(lat, lng) {
     var best = null, bestD = Infinity;
     DB.places.forEach(function (p) {
@@ -303,14 +306,24 @@
   // tap anywhere near them lists every route there and highlights them.
   var routeHiLayer = L.layerGroup().addTo(map);
   var TAP_PX = window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 20 : 12;
-  layer_castries_busroute_1.eachLayer(function (l) { l.unbindPopup(); });
+  // Each route line wears its own colour (scheme B, see route-query-core.js).
+  function routeStyle(l, dim) {
+    l.setStyle({ color: RQ.routeColour(l.feature.properties.Name), weight: 4, opacity: dim ? 0.2 : 1 });
+  }
+  layer_castries_busroute_1.eachLayer(function (l) { l.unbindPopup(); routeStyle(l, false); });
 
+  // Tapped routes: a wide glow in the route's own colour; the others fade.
   function highlightRoutes(names) {
     routeHiLayer.clearLayers();
+    layer_castries_busroute_1.eachLayer(function (l) { routeStyle(l, names.indexOf(l.feature.properties.Name) < 0); });
     names.forEach(function (r) {
       L.polyline(LINES[r].map(function (c) { return [c[1], c[0]]; }),
-        { color: '#facc15', weight: 12, opacity: 0.55, interactive: false }).addTo(routeHiLayer);
+        { color: RQ.routeColour(r), weight: 14, opacity: 0.35, interactive: false }).addTo(routeHiLayer);
     });
+  }
+  function clearHighlight() {
+    routeHiLayer.clearLayers();
+    layer_castries_busroute_1.eachLayer(function (l) { routeStyle(l, false); });
   }
   function routeList(names) {
     return '<div class="rq-stop"><b>' + (names.length > 1 ? 'Routes here' : 'Route') + '</b>' +
@@ -327,12 +340,12 @@
     });
     var names = RQ.routesNearPixel(px, [e.containerPoint.x, e.containerPoint.y], TAP_PX)
       .map(function (h) { return h.route; });
-    if (!names.length) { routeHiLayer.clearLayers(); return; }
+    if (!names.length) { clearHighlight(); return; }
     names.sort(function (a, b) { return ROUTE_NAMES.indexOf(a) - ROUTE_NAMES.indexOf(b); });
     highlightRoutes(names);
     L.popup({ maxWidth: 260 }).setLatLng(e.latlng).setContent(routeList(names)).openOn(map);
   });
-  map.on('popupclose', function () { routeHiLayer.clearLayers(); });
+  map.on('popupclose', clearHighlight);
 
   // One click handler for all popup buttons.
   map.on('popupopen', function (e) {
@@ -340,7 +353,8 @@
     if (!el) return;
     // Move the map so the popup is not hidden under the panel.
     var pad = panelPadding(10);
-    pad.topLeft = [Math.max(pad.topLeft[0], 60), pad.topLeft[1]]; // clear of the zoom buttons
+    // clear of the zoom buttons (left) and the "Find a bus" button (top)
+    pad.topLeft = [Math.max(pad.topLeft[0], 60), Math.max(pad.topLeft[1], 70)];
     e.popup.options.autoPanPaddingTopLeft = pad.topLeft;
     e.popup.options.autoPanPaddingBottomRight = pad.bottomRight;
     e.popup.update();

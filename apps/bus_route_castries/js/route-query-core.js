@@ -270,6 +270,31 @@
 
   // Lines given in screen pixels ({route: [[x, y], ...]}). Returns the routes
   // passing within tol pixels of p, nearest first: [{route, px}].
+  // Route colours, scheme B: a colour family per direction from Castries
+  // (1x north: blues, 2x east: greens, 3x south-west: reds/oranges,
+  // 5x short trips: purples). Route chips always show the number too.
+  var ROUTE_COLOURS = {
+    '1A': '#006293', '1B': '#0073b5', '1D': '#2784d5', '1E': '#6394f2', '1F': '#93a4ff',
+    '2A': '#426100', '2B': '#34862b', '2C': '#07aa6b', '2H': '#00cca8',
+    '3A': '#972430', '3B': '#ab3b2d', '3C': '#be5128', '3D': '#cf6924', '3E': '#dd8123', '3F': '#e99b2a',
+    '5A': '#5e3d9e', '5B': '#7b4aaa', '5C': '#9858b3', '5D': '#b566ba', '5E': '#d374c0', '5F': '#f084c4'
+  };
+  function routeColour(r) { return ROUTE_COLOURS[r] || '#6b7280'; }
+
+  function luminance(hex) {
+    var c = [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.substr(i, 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrast(a, b) {
+    var x = luminance(a), y = luminance(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  // White or near-black, whichever reads better on the chip colour.
+  function chipText(bg) { return contrast(bg, '#ffffff') >= contrast(bg, '#111827') ? '#ffffff' : '#111827'; }
+
   function routesNearPixel(lines, p, tol) {
     var hits = [];
     Object.keys(lines).forEach(function (route) {
@@ -313,6 +338,9 @@
     planTrip: planTrip,
     placeById: placeById,
     routesNearPixel: routesNearPixel,
+    routeColour: routeColour,
+    chipText: chipText,
+    contrast: contrast,
     metres: metres,
     nearestStop: nearestStop,
     routesNearStop: routesNearStop,
