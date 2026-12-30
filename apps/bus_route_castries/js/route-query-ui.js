@@ -307,10 +307,24 @@
   var routeHiLayer = L.layerGroup().addTo(map);
   var TAP_PX = window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 20 : 12;
   // Each route line wears its own colour (scheme B, see route-query-core.js).
+  // The page's own hover code puts a line back with resetStyle(), which uses
+  // the layer's style option, so that option gives the route colours too.
+  var dimmed = {};
+  var baseStyle = layer_castries_busroute_1.options.style;
+  layer_castries_busroute_1.options.style = function (f) {
+    var st = typeof baseStyle === 'function' ? baseStyle(f) : L.extend({}, baseStyle);
+    return L.extend(st || {}, { color: RQ.routeColour(f.properties.Name), weight: 4, opacity: dimmed[f.properties.Name] ? 0.2 : 1 });
+  };
   function routeStyle(l, dim) {
-    l.setStyle({ color: RQ.routeColour(l.feature.properties.Name), weight: 4, opacity: dim ? 0.2 : 1 });
+    dimmed[l.feature.properties.Name] = dim;
+    layer_castries_busroute_1.resetStyle(l);
   }
-  layer_castries_busroute_1.eachLayer(function (l) { l.unbindPopup(); routeStyle(l, false); });
+  layer_castries_busroute_1.eachLayer(function (l) {
+    l.unbindPopup();
+    routeStyle(l, false);
+    // Hover: thicker in the route's own colour (the page's hover turned it yellow).
+    l.on('mouseover', function () { l.setStyle({ color: RQ.routeColour(l.feature.properties.Name), weight: 7 }); });
+  });
 
   // Tapped routes: a wide glow in the route's own colour; the others fade.
   function highlightRoutes(names) {
