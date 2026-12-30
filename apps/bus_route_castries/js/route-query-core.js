@@ -234,6 +234,25 @@
     return { legs: legs, total: addFares(legs), transfer: legs.length > 1 };
   }
 
+  // Lines given in screen pixels ({route: [[x, y], ...]}). Returns the routes
+  // passing within tol pixels of p, nearest first: [{route, px}].
+  function routesNearPixel(lines, p, tol) {
+    var hits = [];
+    Object.keys(lines).forEach(function (route) {
+      var pts = lines[route], best = Infinity;
+      for (var i = 0; i < pts.length; i++) {
+        var a = pts[i], b = pts[i + 1] || pts[i];
+        var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+        var k = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0;
+        var d = Math.hypot(p[0] - (a[0] + k * dx), p[1] - (a[1] + k * dy));
+        if (d < best) best = d;
+      }
+      if (best <= tol) hits.push({ route: route, px: Math.round(best * 10) / 10 });
+    });
+    hits.sort(function (x, y) { return x.px - y.px; });
+    return hits;
+  }
+
   var HOME_KEY = 'slbus.home';
   function loadHome(storage) {
     try {
@@ -259,6 +278,7 @@
     fareOnRoute: fareOnRoute,
     planTrip: planTrip,
     placeById: placeById,
+    routesNearPixel: routesNearPixel,
     metres: metres,
     nearestStop: nearestStop,
     routesNearStop: routesNearStop,

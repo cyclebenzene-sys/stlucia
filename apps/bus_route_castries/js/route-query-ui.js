@@ -275,16 +275,53 @@
     var p = place('s' + id);
     if (!p) return;
     layer.setRadius(6);
+    layer.options.bubblingMouseEvents = false; // a stop tap is not a route tap
     layer.bindPopup(popupHtml(p), { maxWidth: 260 });
   });
   // Other places get their own small markers.
   var placeLayer = L.layerGroup().addTo(map);
   DB.places.forEach(function (p) {
     if (p.stop !== null) return;
-    L.circleMarker([p.lat, p.lng], { radius: 6, color: '#111827', weight: 2, fillColor: '#ffffff', fillOpacity: 1 })
+    L.circleMarker([p.lat, p.lng], { radius: 6, color: '#111827', weight: 2, fillColor: '#ffffff', fillOpacity: 1, bubblingMouseEvents: false })
       .bindPopup(popupHtml(p), { maxWidth: 260 })
       .addTo(placeLayer);
   });
+
+  // ---------- route taps ----------
+  // The route lines are 3 px wide and often run on top of each other, so a
+  // tap anywhere near them lists every route there and highlights them.
+  var routeHiLayer = L.layerGroup().addTo(map);
+  var TAP_PX = window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 20 : 12;
+  layer_castries_busroute_1.eachLayer(function (l) { l.unbindPopup(); });
+
+  function highlightRoutes(names) {
+    routeHiLayer.clearLayers();
+    names.forEach(function (r) {
+      L.polyline(LINES[r].map(function (c) { return [c[1], c[0]]; }),
+        { color: '#facc15', weight: 12, opacity: 0.55, interactive: false }).addTo(routeHiLayer);
+    });
+  }
+  function routeList(names) {
+    return '<div class="rq-stop"><b>' + (names.length > 1 ? 'Routes here' : 'Route') + '</b>' +
+      names.map(function (r) {
+        return '<p><button type="button" class="rq-btn rq-routebtn" data-rq="route" data-route="' + r + '">' +
+          routeTag(r) + ' ' + DB.routes[r].dest + '</button></p>';
+      }).join('') +
+      (names.length > 1 ? '<p class="rq-small">Tap a route to see only that one.</p>' : '') + '</div>';
+  }
+  map.on('click', function (e) {
+    var px = {};
+    Object.keys(LINES).forEach(function (r) {
+      px[r] = LINES[r].map(function (c) { var q = map.latLngToContainerPoint([c[1], c[0]]); return [q.x, q.y]; });
+    });
+    var names = RQ.routesNearPixel(px, [e.containerPoint.x, e.containerPoint.y], TAP_PX)
+      .map(function (h) { return h.route; });
+    if (!names.length) { routeHiLayer.clearLayers(); return; }
+    names.sort(function (a, b) { return ROUTE_NAMES.indexOf(a) - ROUTE_NAMES.indexOf(b); });
+    highlightRoutes(names);
+    L.popup({ maxWidth: 260 }).setLatLng(e.latlng).setContent(routeList(names)).openOn(map);
+  });
+  map.on('popupclose', function () { routeHiLayer.clearLayers(); });
 
   // One click handler for all popup buttons.
   map.on('popupopen', function (e) {
@@ -292,6 +329,7 @@
     if (!el) return;
     // Move the map so the popup is not hidden under the panel.
     var pad = panelPadding(10);
+    pad.topLeft = [Math.max(pad.topLeft[0], 60), pad.topLeft[1]]; // clear of the zoom buttons
     e.popup.options.autoPanPaddingTopLeft = pad.topLeft;
     e.popup.options.autoPanPaddingBottomRight = pad.bottomRight;
     e.popup.update();
@@ -311,6 +349,13 @@
           map.closePopup();
           showHome();
           update();
+        } else if (action === 'route') {
+          var r = btn.getAttribute('data-route');
+          map.closePopup();
+          highlightRoutes([r]);
+          var pad = panelPadding(30);
+          map.fitBounds(L.latLngBounds(LINES[r].map(function (c) { return [c[1], c[0]]; })),
+            { paddingTopLeft: pad.topLeft, paddingBottomRight: pad.bottomRight });
         } else if (action === 'from' || action === 'to') {
           (action === 'from' ? fromSel : toSel).value = btn.getAttribute('data-id');
           map.closePopup();

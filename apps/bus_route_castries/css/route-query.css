@@ -110,3 +110,5 @@ body {
 }
 #map { touch-action: none; }
 #rq-panel { touch-action: pan-y; }
+.rq-routebtn { width: 100%; text-align: left; }
+.rq-stop p { margin: 4px 0; }

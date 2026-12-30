@@ -207,3 +207,20 @@ test('real data: Rodney Bay to Soufriere changes in Castries, EC$11.50', () => {
 test('real data: Castries to Grande Riviere (1D) is EC$2.50', () => {
   assert.deepEqual(trip('Castries', 'Grande Riviere (1D)').total, { amount: 2.5, official: true });
 });
+
+// Tapping a route: which lines pass near the tapped pixel
+test('routesNearPixel: finds every line within the tolerance, nearest first', () => {
+  const lines = {
+    A: [[0, 0], [100, 0]],        // horizontal, passes 5 px from the tap
+    B: [[0, 10], [100, 10]],      // 5 px on the other side
+    C: [[0, 40], [100, 40]],      // 35 px away
+    D: [[50, 2], [50, 2]],        // a single point 3 px away
+  };
+  const hits = RQ.routesNearPixel(lines, [50, 5], 12);
+  assert.deepEqual(hits.map((h) => h.route), ['D', 'A', 'B']);
+  assert.equal(hits[1].px, 5);
+});
+
+test('routesNearPixel: nothing near gives an empty list', () => {
+  assert.deepEqual(RQ.routesNearPixel({ A: [[0, 0], [10, 0]] }, [5, 50], 12), []);
+});
